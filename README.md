@@ -1,6 +1,6 @@
 # AMG65 Studio
 
-买 AMG65，是为了看小爱在那条只有五行像素的长屏上眨眼。结果想换回用过的 GIF，每次还得重新翻文件夹。于是有了这套 Windows 配置工具：导过的图留在记录里，下次点一下就能选回来。
+买 AMG65，是为了看小爱定制的，但是官方驱动实在是不合心意，于是乎定制了这么一版驱动。
 
 **[下载 Windows 版（64 位）](https://github.com/biancaurendell/amg65-studio/releases/latest)**
 
