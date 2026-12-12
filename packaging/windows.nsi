@@ -71,7 +71,7 @@ Section "AMG65 Studio"
     CreateDirectory "$SMPROGRAMS\AMG65 Studio"
     CreateShortcut "$SMPROGRAMS\AMG65 Studio\AMG65 Studio.lnk" "$INSTDIR\amg65-studio.exe"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AMG65Studio" "DisplayName" "AMG65 Studio"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AMG65Studio" "DisplayVersion" "1.0.1-public.2"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AMG65Studio" "DisplayVersion" "1.0.1-public.3"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AMG65Studio" "DisplayIcon" "$INSTDIR\amg65-studio.exe"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AMG65Studio" "UninstallString" '"$INSTDIR\Uninstall.exe"'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AMG65Studio" "InstallLocation" "$INSTDIR"

@@ -43,6 +43,10 @@ $payload = [ordered]@{
 foreach ($key in $payload.Keys) {
     Copy-Item -LiteralPath (Join-Path $root $key) -Destination (Join-Path $stage $payload[$key])
 }
+# Promo screenshots are for the public repository page, not the apps or offline package.
+$bundleReadme = Join-Path $stage 'README.md'
+$plain = Get-Content -LiteralPath $bundleReadme -Encoding UTF8 | Where-Object { $_ -notmatch '^!\[.*\]\(docs/[^)]+\)$' }
+$plain | Set-Content -LiteralPath $bundleReadme -Encoding UTF8
 Copy-Item -LiteralPath (Join-Path (Split-Path -Parent $MakeNsis) 'COPYING') -Destination (Join-Path $stage 'NSIS-COPYING.txt')
 $setup = Join-Path $out $files[0]
 $zip = Join-Path $out $files[1]
