@@ -33,14 +33,15 @@
     transform-origin:var(--lg-x,50%) var(--lg-y,50%);
     animation:lg-squeeze 96ms cubic-bezier(.18,.78,.26,1) both;
   }
-  .lg-press:is(button,a,summary,[role=button],[role=tab],[role=option],[role=menuitem]):not([data-lg-motion-kind=key])::after {
-    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  .lg-press:is(button,a,summary,[role=button],[role=tab],[role=option],[role=menuitem]):not([data-lg-motion-kind=key],.dl-mat,:where(#themeList [role=option]))::after {
+    content:""; position:absolute; inset:0; border-radius:999px; pointer-events:none;
+    clip-path:inset(0 round 999px);
     background:radial-gradient(ellipse 64px 40px at var(--lg-x,50%) var(--lg-y,50%),
       #fff4,transparent),var(--lg-bend);
     box-shadow:var(--lg-edge-lit);
   }
   .lg-press.lg-release { animation:lg-rebound 425ms ease-in-out both }
-  .lg-press.lg-release::after { animation:lg-dissolve 260ms ease-out both }
+  .lg-press:is(button,a,summary,[role=button],[role=tab],[role=option],[role=menuitem]):not([data-lg-motion-kind=key],.dl-mat,:where(#themeList [role=option])).lg-release::after { animation:lg-dissolve 260ms ease-out both }
   .lg-press[data-lg-motion-kind=contained] {animation-name:lg-contained-down}
   .lg-press.lg-release[data-lg-motion-kind=contained] {animation-name:lg-contained-up}
   .lg-press[data-lg-motion-kind=key] {animation-name:lg-travel-down}
@@ -49,6 +50,13 @@
   .lg-press.lg-release[data-lg-motion-kind=toggle] {animation-name:lg-toggle-up}
   .lg-press[data-lg-motion-kind=field] {animation:lg-field-hold 100ms ease-out both}
   .lg-press.lg-release[data-lg-motion-kind=field] {animation:lg-field-settle 360ms ease-out both}
+
+  /* The home preview wrapper is a rectangular hit target, not a visible
+     surface. Light the actual alpha silhouette of the case and display. */
+  .lg-press.dl-mat[data-lg-motion-kind=field],
+  .lg-press.lg-release.dl-mat[data-lg-motion-kind=field] {animation:none}
+  .lg-press.dl-mat > .dl-housing {animation:lg-board-contact 105ms ease-out both}
+  .lg-press.lg-release.dl-mat > .dl-housing {animation:lg-board-release 300ms ease-out both}
 
   /* Native pickers and range dragging stay native. Only the thumb changes
      size; never scale the range track or a select's popup anchor under input. */
@@ -72,6 +80,15 @@
   html[data-color-mode] :is(#commands,#consent,#glassConfirm,#wp-dialog,#studio .ds dialog)[open]::before {
     transform-origin:var(--lg-orig-x,50%) var(--lg-orig-y,4%);animation:lg-sheet-bloom 290ms ease-out;
   }
+}
+@keyframes lg-board-contact {
+  from {filter:drop-shadow(0 0 0 transparent)}
+  to {filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 48%,transparent))}
+}
+@keyframes lg-board-release {
+  0% {filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 48%,transparent))}
+  28% {filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 55%,transparent))}
+  100% {filter:drop-shadow(0 0 0 transparent)}
 }
 @keyframes lg-squeeze {
   from { scale:1 1 }
@@ -114,4 +131,29 @@
 }
 @media (prefers-reduced-motion:reduce) {
   #themeTrigger .hub-chevron { transition:none }
+}
+
+
+/* Native touch highlight is rectangular in Chromium. Keep the custom
+   press material for touch, while keyboard focus has its own visible rim. */
+@media (forced-colors:none) {
+  #studio :is(button,a[href],summary,[role=button],[role=tab],[role=option],[role=menuitem]) {
+    -webkit-tap-highlight-color:transparent;
+  }
+}
+#studio #workspace #surface .dl-home .dl-mat[role=button]:focus-visible {outline:none}
+#studio #workspace #surface .dl-home .dl-mat[role=button]:focus-visible > .dl-housing {
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+#studio #workspace #surface .dl-home .dl-65.dl-mat[role=button]:focus-visible > .dl-housing {outline:none}
+#studio #workspace #surface .dl-home .dl-65.dl-mat[role=button]:focus-visible > .dl-housing::before,
+#studio #workspace #surface .dl-home .dl-65.dl-mat[role=button]:focus-visible > .dl-housing .dl-strip {
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+@media (forced-colors:active) {
+  #studio #workspace #surface .dl-home .dl-mat[role=button]:focus-visible > .dl-housing,
+  #studio #workspace #surface .dl-home .dl-65.dl-mat[role=button]:focus-visible > .dl-housing::before,
+  #studio #workspace #surface .dl-home .dl-65.dl-mat[role=button]:focus-visible > .dl-housing .dl-strip {
+    outline-color:Highlight;
+  }
 }
