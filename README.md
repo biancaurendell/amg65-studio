@@ -1,34 +1,37 @@
 # AMG65 Studio
 
-面向 LEOBOG AMG65 的非官方 Windows 键盘配置工具。基于 [Halcyon 1.0.1](https://github.com/EshamAaqib/Halcyon)，用 Rust 和 WebView2 构建。它在用户态工作，不刷固件，不安装内核驱动。
+买 AMG65，是为了看小爱在那条只有五行像素的长屏上眨眼。结果想换回用过的 GIF，每次还得重新翻文件夹。于是有了这套 Windows 配置工具：导过的图留在记录里，下次点一下就能选回来。
 
-## 能做什么
+**[下载 Windows 版（64 位）](https://github.com/biancaurendell/amg65-studio/releases/latest)**
 
-- 配置背光、逐键颜色、键位和宏；灯光方案可保存在本机。
-- 为 63 × 5 点阵和 240 × 135 LCD 导入图片或 GIF，预览并管理导入记录。向屏幕写入请用 **USB 数据线**；本地预览不等于设备画面实时回读。
-- 2.4 GHz 接收器上报有效电量时，Windows 托盘图标显示进度，悬停或右键可查看百分比。有线或未上报时仅显示图标。
-- 关闭窗口可以留在托盘；从托盘右键菜单中选择「退出」才会结束程序。不会自动添加开机启动。
+![AMG65 Studio 公开版演示：星轨和双屏](docs/preview.png)
 
-## 开始使用
+## 先下哪个？
 
-需要 Windows x64、MSVC Rust 工具链和 Windows SDK；运行 GUI 还需 Edge WebView2 Runtime。完整说明见 [构建与验证](BUILD.md)。
+在下载页的 **Assets** 里二选一：
 
-```powershell
-cargo build --release --locked
-.\target\release\amg65-studio.exe --demo
-```
+- **想装到电脑上**：下 `AMG65-Studio-Windows-x64-Setup.exe`，双击安装。无需管理员权限，会在开始菜单留入口。
+- **只想试一下**：下 `AMG65-Studio-Windows-x64-Portable.zip`，完整解压，再打开 `amg65-studio.exe`。
 
-建议先用演示模式。演示不访问真实键盘。实机写入前请关闭其他键盘配置软件，并确认目标设备和待写入内容；退出应用不会撤销已写入的设置。
+`Source code` 是源码，不是安装包。程序需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。这次的安装包未做代码签名，下载后可和同页的 `SHA256SUMS.txt` 核对。
 
-## 宣传片与公开源码的区别
+## 给键盘换张动图
 
-宣传片展示的是作者自己使用的爱弥斯定制版本。这个仓库公开的是配置工具、主题机制和中性演示素材。**不含**角色原图、私人键帽照片和 GIF、宣传片及 BGM、原厂固件或预设素材。在屏幕编辑器里仍可使用你自己拥有使用权的图片或 GIF。
+1. 插 **USB 数据线**，把 AMG65 切到有线模式。
+2. 打开「屏幕与点阵」，选长条点阵（63×5）或 LCD 小屏（240×135）。
+3. 导入图片或 GIF，预览合适就点「写入键盘」。导过的图以后可以直接从记录里选。
 
-## 授权与声明
+**2.4G 已连接也得插线才能传图。** 预览显示的是本机选中的素材，不是从键盘实时回读的画面。
 
-项目代码采用 [MIT](LICENSE)，保留上游 Halcyon 的版权与许可。第三方字体及其他说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。MIT 不涵盖未随仓库发布的品牌、角色、美术或音频。
+灯光、逐键上色、改键和宏也能在这里配。关窗口不会退出；托盘左键打开、右键退出。2.4G 有有效电量上报时，悬停就能看百分比。
 
-AMG65 Studio 是独立项目，与 LEOBOG、库洛游戏、Apple 无隶属、授权或背书关系。产品及角色名称仅用于识别兼容设备或说明设计背景。
+## 视频里那套爱弥斯素材呢？
 
-遇到问题请提供系统版本、键盘型号、连接方式和复现步骤。不要在公开 Issue 中贴账号信息、宏内容或私人媒体。
+那是我自己桌上这把的定制版。公开版用星轨示例代替角色原图，不附带视频里的 GIF、私人键帽图或音乐，但屏幕素材可以自己导入。
+
+## 想自己编译？
+
+见 [BUILD.md](BUILD.md)。只想看界面、不想碰键盘，可以用 `amg65-studio.exe --demo`。真机写入前先关掉其他键盘配置软件，并确认目标设备；退出软件不会撤销写入。
+
+项目以 [Halcyon 1.0.1](https://github.com/EshamAaqib/Halcyon/tree/v1.0.1) 为底子，保留了它的设备定义和协议后端。这不是 LEOBOG 官方驱动，不刷固件。项目代码按 [MIT](LICENSE) 开源，字体及依赖见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 

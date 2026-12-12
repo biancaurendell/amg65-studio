@@ -1,6 +1,6 @@
 # AMG65 Studio · Windows x64 构建
 
-这是独立的 Rust 项目。无需 Halcyon 目录、原厂软件、Node 运行时或 Python 即可编译主程序。源代码保留 Halcyon 1.0.1 的 MIT 授权后端、设备定义和 HFD 协议测试向量（版权见 LICENSE），界面、Studio 图标及本机写入确认逻辑属于此版本。发布主程序时一并附带 LICENSE。未包含原厂动画、数据库或个人设置。
+这是独立的 Rust 项目。无需 Halcyon 目录、原厂软件、Node 运行时或 Python 即可编译主程序。源代码保留 Halcyon 1.0.1 的 MIT 授权后端、设备定义和 HFD 协议测试向量（版权见 LICENSE），界面、Studio 图标及本机写入确认逻辑属于此版本。分发二进制时请同时附上项目许可和完整第三方声明；下方的打包脚本会一并复制。未包含原厂动画、数据库或个人设置。
 
 ## 环境和复现
 
@@ -35,3 +35,16 @@ Get-FileHash -Algorithm SHA256 $exe
 2.4 GHz 接收器成功上报时，粉蓝爱心下方显示电量条，悬停或右键可查看准确百分比。没有有效读数、USB 有线或演示模式下只显示应用图标。界面停止轮询时，后台约每 15 秒复用原有只读状态查询；不会额外写入硬件。浏览器和无界面模式不启动托盘。
 
 在 Windows 交互式桌面验证：`& .\tests\windows\tray-smoke.ps1 -Exe $exe`。脚本仅针对独立临时目录中的演示进程测试任务栏注册、隐藏、同一窗口恢复和退出，不操作其他程序。
+
+## 打包 Windows 安装版和便携版
+
+安装 NSIS 3.x 后，在仓库根目录运行：
+
+```powershell
+.\packaging\build-windows.ps1 -OutputDir .\dist
+```
+
+已有刚从这个提交编出的 Windows x64 程序时，可以另外传 `-Executable`；NSIS 不在默认目录可传 `-MakeNsis`。脚本输出安装版、便携版及 SHA-256 校验文件，不安装或启动正式程序。
+
+如要验证安装包，在 Windows 本机运行 `packaging/test-windows.ps1 -Setup <安装包> -PortableZip <便携包>`。它只在临时目录提取、启动隔离的演示模式、测试卸载，不注册正式安装、不连接真实键盘。
+
