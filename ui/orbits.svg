@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="810" height="288" viewBox="0 0 810 288">
+  <defs>
+    <linearGradient id="disk" x1=".1" y1=".85" x2=".7" y2=".1">
+      <stop stop-color="#7759bf"/><stop offset=".46" stop-color="#ed8eb3"/><stop offset="1" stop-color="#ffe5cc"/>
+    </linearGradient>
+    <linearGradient id="arc"><stop stop-color="#6ee2ff"/><stop offset=".53" stop-color="#fae2fe"/><stop offset="1" stop-color="#f693b8"/></linearGradient>
+    <path id="nova" d="M0-27Q2-2 22 0 2 2 0 27-2 2-22 0-2-2 0-27Z"/>
+    <circle id="dot" r="3.5"/>
+  </defs>
+  <g transform="translate(417 144) rotate(-13)" fill="none" stroke="url(#arc)">
+    <ellipse rx="369" ry="67" stroke-width="2" opacity=".42"/>
+    <ellipse rx="324" ry="54" stroke-width="3" stroke-dasharray="1 14" stroke-linecap="round"/>
+    <ellipse rx="258" ry="43" stroke-width="5"/>
+    <circle r="96" stroke-width="1.8"/><circle r="106" stroke-width="1.4" opacity=".32"/>
+    <circle r="79" fill="url(#disk)" stroke="none"/>
+    <path d="M-71-11Q7-9 67-31M-68 3Q0 6 76-19M-60 22Q26 18 74-6" stroke="#ffedf8" stroke-width="3" opacity=".4"/>
+    <path d="M-258 0a258 43 0 0 0 516 0" stroke-width="6"/>
+    <path d="M-324 0a324 54 0 0 0 648 0" stroke-width="2"/>
+    <circle cx="-155" cy="34" r="9" fill="#ffd0dd" stroke="none"/>
+    <circle cx="170" cy="-32" r="15" fill="#86cedb" stroke-width="3"/>
+  </g>
+  <g fill="#efa2c2"><use href="#nova" x="208" y="96"/><use href="#dot" x="560" y="204"/><use href="#dot" x="167" y="236"/><use href="#dot" x="289" y="59"/></g>
+  <g fill="#7fdbed"><use href="#nova" x="565" y="166"/><use href="#dot" x="198" y="66"/><use href="#dot" x="310" y="255"/><use href="#dot" x="679" y="139"/></g>
+</svg>

@@ -1,0 +1,50 @@
+/* Liquid Lab: preserve ordinary window and nested scrolling with a subdued,
+   rounded thumb. The hit track stays wider than the visible grip. */
+@media (forced-colors:none) {
+  html[data-color-mode] {
+    --lg-scroll-thumb:#a9b4c473;
+    --lg-scroll-hover:#c4cee1ba;
+    --lg-scroll-track:#0c132221;
+    --lg-scroll-edge:#e7edff5c;
+  }
+  html[data-color-mode=light] {
+    --lg-scroll-thumb:#4f526c7a;
+    --lg-scroll-hover:#3e4161ac;
+    --lg-scroll-track:#f3f4ff40;
+    --lg-scroll-edge:#fbfaffb8;
+  }
+  html[data-color-mode]:is(:root),html[data-color-mode] :is(#commandList,#themeList,.ds-saved-list,#ds-playlist) {
+    scrollbar-width:thin;
+    scrollbar-color:var(--lg-scroll-thumb) transparent;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    /* Blink ignores its pseudo-element styling while the standard width or
+       colors are customized. Reset only the scroll containers that we skin. */
+    html[data-color-mode]:is(:root),html[data-color-mode] :is(#commandList,#themeList,.ds-saved-list,#ds-playlist) {
+      scrollbar-width:auto;
+      scrollbar-color:auto;
+    }
+    html[data-color-mode]::-webkit-scrollbar,html[data-color-mode] :is(#commandList,#themeList,.ds-saved-list,#ds-playlist)::-webkit-scrollbar {
+      width:12px;height:12px;
+    }
+    html[data-color-mode]::-webkit-scrollbar-track,html[data-color-mode] :is(#commandList,#themeList,.ds-saved-list,#ds-playlist)::-webkit-scrollbar-track {
+      background:var(--lg-scroll-track);
+      border:3px solid transparent;background-clip:padding-box;border-radius:999px;
+    }
+    html[data-color-mode]::-webkit-scrollbar-thumb,html[data-color-mode] :is(#commandList,#themeList,.ds-saved-list,#ds-playlist)::-webkit-scrollbar-thumb {
+      min-height:30px;min-width:30px;
+      border:3px solid transparent;border-radius:999px;background-clip:padding-box;
+      background-image:linear-gradient(90deg,var(--lg-scroll-edge),transparent 40%);
+      background-color:var(--lg-scroll-thumb);
+    }
+    html[data-color-mode]::-webkit-scrollbar-thumb:is(:hover,:active),html[data-color-mode] :is(#commandList,#themeList,.ds-saved-list,#ds-playlist)::-webkit-scrollbar-thumb:is(:hover,:active) {
+      background-color:var(--lg-scroll-hover);
+    }
+    html[data-color-mode]::-webkit-scrollbar-button,html[data-color-mode] :is(#commandList,#themeList,.ds-saved-list,#ds-playlist)::-webkit-scrollbar-button {
+      display:none;
+    }
+    html[data-color-mode]::-webkit-scrollbar-corner,html[data-color-mode] :is(#commandList,#themeList,.ds-saved-list,#ds-playlist)::-webkit-scrollbar-corner {
+      background:transparent;
+    }
+  }
+}

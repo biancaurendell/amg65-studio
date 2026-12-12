@@ -1,0 +1,91 @@
+/* Opt-in styling for the Aemeath appearance; the device and controls stay first. */
+html[data-theme=aemeath] {
+  --accent:#f1a9c4;--soft:#35232c;--selection:#b53d72;
+  --ae-ink:#f8e6f0;--ae-muted:#cf9fb7;--ae-glow:#4b2e47;--ae-panel:#1f1b23;
+}
+html[data-theme=aemeath][data-color-mode=light] {
+  --ae-ink:#412c42;--ae-muted:#8e4769;--ae-glow:#f2dce9;--ae-panel:#fff;
+}
+#workspace #surface .dl-hero-intro {display:contents}
+#workspace #surface [data-aemeath-feature] {display:none}
+html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-hero:has([data-aemeath-feature]) {
+  border:1px solid color-mix(in srgb,var(--ae-muted) 21%,var(--line));
+  background:
+    radial-gradient(ellipse 42% 23% at 90% 0%,color-mix(in srgb,var(--ae-glow) 84%,transparent),transparent),
+    var(--ae-panel);
+}
+html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-hero-intro:has([data-aemeath-feature]) {
+  display:grid;grid-template-columns:minmax(156px,.61fr) minmax(0,1.48fr);gap:18px;
+  align-items:center;width:100%;text-align:left;
+}
+html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-hero-intro:has([data-aemeath-feature]) .dl-model {
+  align-items:flex-start;justify-self:start;min-width:0;gap:8px;padding-inline:8px 0;
+}
+html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-hero-intro:has([data-aemeath-feature]) .dl-model h2 {
+  color:var(--ae-ink);font:italic 750 clamp(30px,2.75vw,39px)/1 "Segoe UI Variable Display",var(--font);
+  letter-spacing:-.035em;
+}
+html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-model .ae-make {
+  display:block;color:var(--ae-muted);font:700 12px/1.2 var(--font);
+  letter-spacing:.26em;margin:0 0 3px 2px;
+}
+html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-model .ae-make::after {
+  content:"";display:inline-block;width:19px;height:7px;margin-left:6px;
+  transform:skewX(-30deg);background:linear-gradient(90deg,currentColor 36%,transparent 36% 48%,currentColor 48% 70%,transparent 70% 82%,currentColor 82%);
+}
+html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-hero-intro:has([data-aemeath-feature]) .dl-badge {
+  max-width:100%;padding:4px 10px;line-height:1.4;font-weight:500;
+  color:var(--ae-ink);background:color-mix(in srgb,var(--ae-muted) 11%,transparent);
+}
+html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-model .dl-badge::before {
+  flex-shrink:0;
+}
+html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) [data-aemeath-feature] {
+  display:grid;grid-template-columns:minmax(0,1fr);position:relative;isolation:isolate;overflow:hidden;
+  align-content:center;min-height:106px;padding:4px 0 5px 6px;color:var(--ae-ink);
+}
+#workspace #surface .ae-cover-lettering {
+  position:relative;z-index:2;pointer-events:none;
+  width:min(42%,clamp(134px,16vw,209px));margin-inline-start:6%;
+}
+#workspace #surface .ae-cover-lettering img {
+  display:block;width:100%;height:auto;object-fit:contain;
+}
+/* Keep the same lettering art, but give its bright strokes a deep plum
+   ink treatment on light glass. Do not use the dark-mode silver glow here. */
+html[data-theme=aemeath][data-color-mode=light] #workspace #surface .ae-cover-lettering {
+  width:min(44%,clamp(134px,17vw,221px));
+}
+html[data-theme=aemeath][data-color-mode=light] #workspace #surface .ae-cover-lettering img {
+  filter:brightness(.40) sepia(.44) saturate(1.8) hue-rotate(294deg)
+         drop-shadow(0 0 .45px #64254bb0) drop-shadow(0 1px .3px #fff9);
+}
+@media(forced-colors:active) {
+  html[data-theme=aemeath][data-color-mode=light] #workspace #surface .ae-cover-lettering img {
+    filter:drop-shadow(0 0 1px CanvasText);
+  }
+}
+#workspace #surface .ae-cover-subject {
+  display:block;position:absolute;right:0;top:0;width:53%;height:100%;
+  object-fit:contain;object-position:center;pointer-events:none;user-select:none;z-index:1;
+  mask-image:linear-gradient(to right,transparent 1%,#000 29%,#000 76%,transparent 100%),
+             linear-gradient(to bottom,transparent,#000 10%,#000 82%,transparent 99%);
+  mask-composite:intersect;
+}
+html[data-theme=aemeath][data-color-mode=dark] #workspace #surface .ae-cover-subject {
+  opacity:.94;filter:saturate(.95);
+}
+html[data-theme=aemeath] .hub-id img {filter:none}
+@media(max-width:800px) {
+  html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-hero-intro:has([data-aemeath-feature]) {gap:7px}
+  html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) [data-aemeath-feature] {min-height:89px}
+  #workspace #surface .ae-cover-subject {width:59%}
+}
+@media(max-width:650px) {
+  html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-hero-intro:has([data-aemeath-feature]) {
+    grid-template-columns:1fr;text-align:left;
+  }
+  html[data-theme=aemeath] #workspace #surface .dl-home:not(.dl-list) .dl-hero-intro:has([data-aemeath-feature]) .dl-model {
+    justify-self:center;align-items:center;padding:0;
+  }
+}

@@ -1,0 +1,179 @@
+/* Same materials for the drawn keyboard and the interactive key map; display pixels are never filtered. */
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] {
+  --case:#efd5e0;--edge:#8bbbd1;--rail:#c0e1ec;--plate:#ceb1c2;--ridge:#c7aebb;--shadow:#4638473e;
+  --capface:#fcf8f8;--legend:#674553;--accent-cap:#f4cbdc;--special:#a6d8ec;--special-ink:#214f64;
+  --cream:#f4e7d7;--rose:#e5acb2;--mint:#c2ddd4;--slate:#484555;--glass:#4da7a5;
+  --aemeath-ink:#64414a;--glass-ink:#0e393c;--motif:#88465d;--mark-secondary:#326e78;--depth:#32202d45;--rim:#fff9;
+  --glass-top:#d4f7edbb;--glass-corner:#b3ffef8c;--glass-bottom:#145b6094;
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=arctic] {
+  --case:#e1e1df;--edge:#a2a5a6;--rail:#e2e6e8;--plate:#a6a7a9;--ridge:#b0b3b4;--shadow:#262e3938;
+  --capface:#f6f6f2;--legend:#303437;--accent-cap:#e4e6e5;--special:#efac51;--special-ink:#483014;
+  --contrast:#3b4147;--contrast-ink:#f7f7f7;--depth:#1018203d;--rim:#fff8;
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=cyber] {
+  --case:#282734;--edge:#8275bb;--rail:#423b62;--plate:#181722;--ridge:#37334e;--shadow:#110b2160;
+  --capface:#292635;--legend:#d9dbed;--accent-cap:#342b45;--special:#4c3e6b;--special-ink:#eddefa;
+  --depth:#0f101c9c;--rim:#f8edff2d;
+}
+html[data-color-mode=dark] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] {
+  --case:#55424a;--edge:#59787d;--rail:#436065;--plate:#29222b;--ridge:#6d555e;--shadow:#0009;
+  --capface:#66565a;--legend:#fcecee;--accent-cap:#805765;--special:#38626b;--special-ink:#e1f8f8;
+  --cream:#685956;--rose:#805361;--mint:#476966;--slate:#484157;--glass:#286a69;
+  --aemeath-ink:#fff0e8;--glass-ink:#f0fcf5;--motif:#f1aec4;--mark-secondary:#98dcd6;--depth:#160d1b98;--rim:#ecf3f03d;
+  --glass-top:#a6e9dd60;--glass-corner:#66dbcb72;--glass-bottom:#102f3699;
+}
+html[data-color-mode=dark] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=arctic] {
+  --case:#44494d;--edge:#656c72;--rail:#525960;--plate:#26292d;--ridge:#535b61;--shadow:#080b1099;
+  --capface:#62676b;--legend:#fff;--accent-cap:#54595e;--special:#986437;--special-ink:#fff;--contrast:#383d44;
+  --depth:#181a2288;--rim:#fff3;
+}
+html[data-color-mode=dark] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=cyber] {
+  --edge:#65588e;--rail:#37314d;--special:#44365f;
+}
+/* Use shared palette instead of the legacy inline defaults in the board sections. */
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard).dl-65[data-look] .dl-housing::before {
+  background-color:var(--case);
+  background-image:linear-gradient(154deg,#fff1,transparent 57%);
+  border-color:var(--edge);
+  box-shadow:inset 0 1px var(--rim),inset 0 -.45cqw var(--ridge),0 .44cqw .95cqw var(--shadow);
+}
+#workspace #surface .dl .amg-keyboard.dl-65:hover .dl-housing {filter:none}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard).dl-65[data-look] .dl-strip {
+  border-color:var(--edge);background:var(--rail);
+  box-shadow:inset 0 1px var(--rim),0 .24cqw .32cqw var(--shadow);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard).dl-65[data-look] .dl-keys {
+  background:var(--plate);
+  box-shadow:0 0 0 .4cqw var(--plate),0 0 0 calc(.4cqw + 1px) var(--ridge);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] .dl-mode-switch::before {background:var(--special);border-top-color:var(--rim)}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) :is(.dl-key,.km-board .km-cap) {
+  --cap:var(--capface);--ink:var(--legend);--grain:none;--window-inset:transparent;
+  --edge-size:clamp(1px,.28cqw,3px);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) :is(.dl-key,.km-board .km-cap)[data-tone=trim] {--cap:var(--accent-cap)}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) :is(.dl-key,.km-board .km-cap)[data-tone=special] {--cap:var(--special);--ink:var(--special-ink)}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=arctic] :is(.dl-key,.km-board .km-cap)[data-arctic-dark] {--cap:var(--contrast);--ink:var(--contrast-ink)}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] :is(.dl-key,.km-board .km-cap) {
+  --ink:var(--aemeath-ink);
+}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] :is(.dl-key,.km-board .km-cap)[data-cap-material=cream] {--cap:var(--cream)}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] :is(.dl-key,.km-board .km-cap)[data-cap-material=rose] {--cap:var(--rose)}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] :is(.dl-key,.km-board .km-cap)[data-cap-material=mint] {--cap:var(--mint)}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] :is(.dl-key,.km-board .km-cap)[data-cap-material=slate] {--cap:var(--slate);--ink:#f5ebff}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] :is(.dl-key,.km-board .km-cap)[data-cap-material=glass] {
+  --cap:var(--glass);--ink:var(--glass-ink);
+  --grain:linear-gradient(142deg,var(--glass-top),transparent 34%,transparent 57%,var(--glass-bottom)),
+          linear-gradient(90deg,var(--glass-corner),transparent 18%,transparent 85%,var(--glass-corner));
+  --window-inset:var(--glass-corner);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard).dl-65 .dl-key {color:var(--ink)}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard).dl-65 .dl-key::before {
+  inset:0 0 1px;background-color:var(--cap);background-image:var(--grain);
+  box-shadow:inset 0 1px var(--rim),inset 0 calc(-1 * var(--edge-size)) var(--depth),
+             inset 1px 0 var(--window-inset),inset -1px 0 var(--window-inset);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard).dl-65 button.dl-key:hover::before {
+  background-color:color-mix(in srgb,var(--cap) 87%,var(--accent));background-image:var(--grain);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) .km-board .km-cap {
+  position:relative;border:1px solid var(--depth);border-radius:5px;color:var(--ink);
+  background-color:var(--cap);background-image:var(--grain);
+  box-shadow:inset 0 1px var(--rim),inset 0 -3px var(--depth),inset 1px 0 var(--window-inset),inset -1px 0 var(--window-inset);
+  padding:6px 6px 3px;isolation:isolate;
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) .km-board .km-cap :is(.km-legend,.km-cap-label,small) {position:relative;z-index:1}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) .km-board .km-cap small {
+  color:var(--ink);max-width:100%;padding:0 3px;border-radius:3px;
+  background:color-mix(in srgb,var(--cap) 72%,var(--plate));
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) .km-board .km-cap:enabled:hover {
+  background-color:color-mix(in srgb,var(--cap) 90%,var(--accent));border-color:var(--accent);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) .km-board .km-cap[aria-pressed=true] {
+  border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px;
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) .km-board .km-cap.changed::after {
+  content:"";position:absolute;z-index:2;top:5px;right:5px;width:6px;height:6px;
+  border-radius:50%;background:#ffae62;box-shadow:0 0 0 1px #5c331e;pointer-events:none;
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard) .amg-cap-art {
+  display:none;position:absolute;width:27%;height:29%;bottom:12%;right:10%;z-index:0;
+  pointer-events:none;color:var(--motif,#905b75);fill:currentColor;opacity:.58;
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] .amg-cap-art.stock {display:block}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] .amg-cap-art.stock {display:none}
+
+/* A separate molded shell and inset top keep the full-size targets and LED pixels intact. */
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look] :is(.dl-key,.km-board .km-cap) {
+  --skirt:color-mix(in srgb,var(--cap) 58%,#151319);
+  --shoulder:color-mix(in srgb,var(--cap) 92%,#e6eff1);
+  --face-low:color-mix(in srgb,var(--cap) 88%,var(--skirt));
+  --face-top:linear-gradient(150deg,#ffffff14 0,transparent 39%),linear-gradient(0deg,var(--face-low),var(--cap) 55%);
+  --height-lip:clamp(4px,.59cqw,7px);
+  --mold-edge:clamp(2px,.30cqw,4px);
+  background-color:var(--cap);
+  background-image:linear-gradient(160deg,var(--shoulder),var(--skirt) 90%);
+  box-shadow:inset 0 0 0 1px #0b081728,inset 0 -2px #130c1645,0 1px 1px #110b1b43;
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look].dl-65 .dl-key {
+  padding-top:max(5px,.9cqw);padding-left:max(5px,.88cqw);border-radius:clamp(4px,.62cqw,7px);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look].dl-65 .dl-key[data-kind=arrow] {
+  padding:0 0 var(--height-lip);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look].dl-65 .dl-key[data-kind=space] {
+  padding:0 max(6px,.95cqw) calc(var(--height-lip) + 2px);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look] .km-board .km-cap {
+  padding:7px 7px 6px;border-radius:6px;
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look] :is(.dl-key,.km-board .km-cap)::before {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  inset:1px var(--mold-edge) var(--height-lip);border-radius:clamp(3px,.49cqw,6px);
+  background-color:var(--cap);background-image:var(--face-top);
+  box-shadow:inset 0 1px var(--rim),inset 1px 0 #fff1,inset 0 -1px #140e1a32,0 1px 1px #140f2260;
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look] :is(button.dl-key,.km-board .km-cap):enabled:hover::before {
+  background-color:color-mix(in srgb,var(--cap) 90%,var(--accent));
+  box-shadow:inset 0 1px var(--rim),inset 1px 0 #fff1,inset 0 -1px #140e1a32,0 1px 1px #140f2260,0 0 0 1px var(--accent);
+}
+#workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look] .km-cap[aria-pressed=true]::before {
+  box-shadow:inset 0 1px var(--rim),inset 0 0 0 1px color-mix(in srgb,var(--accent) 70%,transparent);
+}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] :is(.dl-key,.km-board .km-cap)[data-cap-material=glass] {
+  --skirt:color-mix(in srgb,var(--cap) 63%,#0e3237);
+  --shoulder:color-mix(in srgb,var(--cap) 76%,#b7f3e7);
+  --face-top:linear-gradient(140deg,var(--glass-top),transparent 32%),
+             linear-gradient(90deg,var(--glass-corner),transparent 13%,transparent 87%,var(--glass-corner)),
+             linear-gradient(0deg,var(--glass-bottom),transparent 36%);
+}
+/* Art is printed on the key top. All 20 clear caps intentionally have no SVG. */
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] .amg-cap-art.signature {
+  --astro-orbit:#79517b;--petal:#f5b1aa;--petal-light:#ffe0ce;
+  display:block;opacity:1;width:max(10px,51%);height:max(10px,49%);
+  right:11%;bottom:16%;pointer-events:none;
+}
+html[data-theme=aemeath][data-color-mode=dark] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] .amg-cap-art.signature {
+  --astro-orbit:#dfc4e7;--petal:#ad6575;--petal-light:#e1a1a7;
+}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] :is(
+  [data-cap-motif=trail]
+) .amg-cap-art.signature {width:58%;height:70%;right:7%;bottom:15%}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] [data-cap-motif=rings] .amg-cap-art.signature {
+  width:36%;height:max(10px,59%);right:6%;bottom:15%;
+}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] [data-cap-motif=skyline] .amg-cap-art.signature {
+  width:79%;height:70%;right:3%;bottom:16%;
+}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink].dl-65 .dl-key[data-kind=arrow] {
+  justify-items:start;align-items:start;padding:max(5px,.7cqw) 0 0 max(5px,.85cqw);
+}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] .km-cap:has(>small) .amg-cap-art.signature {
+  display:none;
+}
+html[data-theme=aemeath] #workspace :is(#surface.amg-keyboard,#surface .amg-keyboard)[data-look=pink] .km-board [data-key-index] .km-legend {
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  position:relative;
+}

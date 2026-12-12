@@ -1,0 +1,47 @@
+/* Windows WebView2 only. Match the existing toolbar, not a second title strip. */
+html[data-native-caption] { --caption-width:132px }
+html[data-native-caption] .hub-bar { padding-right:calc(var(--caption-width) + 13px); user-select:none; touch-action:pan-y }
+html[data-native-caption] .hub-start { overflow:hidden }
+html[data-native-caption] .hub-start #pageName { min-width:0; overflow:hidden; text-overflow:ellipsis; flex-shrink:1 }
+html[data-native-caption] .terms-top {user-select:none}
+.native-caption {
+  position:fixed; z-index:2147483645; top:0; right:0; width:var(--caption-width);
+  height:var(--bar-height); display:flex; align-items:center; justify-content:flex-end;
+  color:var(--text); padding:0; margin:0; user-select:none
+}
+.native-caption::before{ content:""; height:22px; border-left:1px solid var(--line); position:absolute; left:0 }
+.native-caption button[data-caption] {
+  display:grid; place-items:center; flex:1 0 0; height:100%; min-width:0; background:transparent;
+  border:none; border-radius:0; padding:0; margin:0; color:inherit; cursor:default
+}
+.native-caption button[data-caption]:enabled:hover { color:var(--text); background:color-mix(in srgb,currentColor 11%,transparent) }
+.native-caption button[data-caption=close]:enabled:hover {color:white; background:#c42b1c}
+.native-caption button[data-caption]:focus-visible {outline:2px solid var(--accent);outline-offset:-5px}
+.native-caption svg {pointer-events:none}
+.native-grips span { position:fixed; z-index:2147483646; touch-action:none; user-select:none }
+.native-grips [data-edge=n],.native-grips [data-edge=s] { left:7px;right:7px;height:4px;cursor:ns-resize }
+.native-grips [data-edge=e],.native-grips [data-edge=w] { top:7px;bottom:7px;width:4px;cursor:ew-resize }
+.native-grips [data-edge^=n] {top:0}
+.native-grips [data-edge^=s] {bottom:0}
+.native-grips [data-edge$=e] {right:0}
+.native-grips [data-edge$=w] {left:0}
+.native-grips [data-edge=ne],.native-grips [data-edge=sw] {width:8px;height:8px;cursor:nesw-resize}
+.native-grips [data-edge=nw],.native-grips [data-edge=se] {width:8px;height:8px;cursor:nwse-resize}
+html[data-maximized] .native-grips {display:none}
+@media(max-width:1260px) {
+  html[data-native-caption] #openCommands span,html[data-native-caption] #settingsShortcut span {display:none}
+  html[data-native-caption] #settingsShortcut,html[data-native-caption] #openCommands {padding:0;width:35px}
+  html[data-native-caption] .hub-connection {margin-right:0;padding-right:10px}
+  html[data-native-caption] .hub-actions {gap:5px}
+}
+@media(max-width:1090px) {
+  html[data-native-caption] {--caption-width:114px}
+  html[data-native-caption] .hub-bar {gap:8px;padding-right:calc(var(--caption-width) + 8px)}
+  html[data-native-caption] #appearanceLabel,html[data-native-caption] .hub-separator {display:none}
+  html[data-native-caption] #themeTrigger {min-width:unset;padding:0 8px}
+  html[data-native-caption] #modeBadge {font-size:12px}
+  html[data-native-caption] .hub-connection {border:0;padding-right:4px}
+}
+@media(max-width:940px) {
+  html[data-native-caption] .hub-id img,html[data-native-caption] .crumb-path {display:none}
+}

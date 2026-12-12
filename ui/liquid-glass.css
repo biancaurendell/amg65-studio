@@ -1,0 +1,310 @@
+/* Experimental Studio material system. Glazing belongs to controls, never to
+   the physical caps, LED pixels, LCD, user originals, or color swatches. */
+:root {
+  --lg-base: #11141c;
+  --lg-mist: #5168a149;
+  --lg-warm: #627da62b;
+  --lg-blue: #18668733;
+  --lg-panel: #222630;
+  --lg-surface: #121925ac;
+  --lg-chrome: #0d162081;
+  --lg-sheet: #191f30d9;
+  --lg-control: #ddebff14;
+  --lg-edge: #cde0ff33;
+  --lg-diffuse: #d9ecff15;
+  --lg-rim: #f3f8ff84;
+  --lg-hair: #cadbff24;
+  --lg-hover: #ffffff17;
+  --lg-body-shadow: 0 10px 28px -16px #000a;
+  --lg-depth: 0 6px 20px -8px #05071582, 0 2px 4px -1px #0002;
+  --lg-tint: color-mix(in srgb,var(--accent) 15%,var(--lg-control));
+  --lg-edge-lit: inset 0 1px var(--lg-rim), inset 1px 0 var(--lg-hair), inset 0 -1px #12203630, inset -1px 0 #0a18301c;
+  --lg-bend: linear-gradient(148deg,var(--lg-diffuse),transparent 16% 86%,var(--lg-diffuse));
+  --lg-filter: blur(5px) saturate(110%);
+  --lg-panel-filter: blur(7px) saturate(103%);
+  --lg-round: 22px;
+  --lg-inset: clamp(8px,1.1vw,16px);
+  --lg-muted: #e0e9f6;
+}
+html[data-theme=aemeath] {
+  --lg-base: #17151d;
+  --lg-mist: #7b55713e;
+  --lg-warm: #ae658341;
+  --lg-blue: #35617e3d;
+  --lg-panel:#2a2631;
+  --lg-surface:#181923ad;
+  --lg-chrome:#15141f82;
+  --lg-sheet:#292034d9;
+  --lg-muted:#ede5f1;
+}
+html[data-color-mode=light] {
+  --lg-base:#eef2f9;
+  --lg-mist:#b5c9f284;
+  --lg-warm:#9ec9e947;
+  --lg-blue:#b6dbfa8f;
+  --lg-panel:#fbfcff;
+  --lg-surface:#f5f8fc9e;
+  --lg-chrome:#f3f9ff67;
+  --lg-sheet:#f0f6ffcf;
+  --lg-control:#ffffff50;
+  --lg-edge:#51628740;
+  --lg-diffuse:#ffffff33;
+  --lg-rim:#ffffffea;
+  --lg-hair:#ffffff45;
+  --lg-hover:#ffffff73;
+  --lg-muted:#253145;
+  --lg-body-shadow:0 11px 28px -16px #21355538;
+  --lg-depth:0 6px 19px -9px #23395638,0 2px 5px -2px #192e4820;
+}
+html[data-color-mode=light][data-theme=aemeath] {
+  --lg-base:#f6eff3;
+  --lg-mist:#c0c3ed78;
+  --lg-warm:#efb7ce81;
+  --lg-blue:#b7ddeb86;
+  --lg-panel:#fffcff;
+  --lg-surface:#f9f7fa9e;
+  --lg-chrome:#f8f9ff67;
+  --lg-muted:#392b40;
+}
+/* Quiet ambient color so the framing material works without a wallpaper. */
+html[data-color-mode] #studio {
+  --muted:var(--lg-muted);
+  --panel:var(--lg-panel);
+  --line:var(--lg-edge);
+}
+html:not([data-wallpaper]) #studio {
+  background-color:var(--lg-base);
+  background-image:
+    radial-gradient(ellipse 38% 46% at 3% 79%,var(--lg-blue),transparent),
+    radial-gradient(ellipse 54% 52% at 37% 49%,var(--lg-warm),transparent),
+    radial-gradient(ellipse 70% 84% at 0% 0%,var(--lg-mist),transparent 84%),
+    radial-gradient(ellipse 73% 64% at 101% 0%,var(--lg-warm),transparent 90%),
+    radial-gradient(ellipse 76% 53% at 80% 108%,var(--lg-blue),transparent 95%);
+  background-attachment:fixed;
+}
+/* A single veil limits artwork contrast. Stacking a near-opaque veil and
+   near-opaque chrome erases the image before the backdrop blur can sample it. */
+html[data-wallpaper] #studio {--wp-veil:rgb(8 11 22 / 43%)}
+html[data-wallpaper][data-color-mode=light] #studio {--wp-veil:rgb(236 240 253 / 41%)}
+html #studio #workspace #surface :is(.dl-home,.dl-light,.ds-grid) {background:transparent}
+html[data-color-mode] #studio .hub-bar,
+html[data-color-mode] #studio #studioFooter {
+  background:var(--lg-chrome);
+  backdrop-filter:var(--lg-filter);
+  border-color:var(--lg-edge);
+  box-shadow:inset 0 1px var(--lg-hair),inset 0 -1px var(--lg-hair);
+}
+html[data-color-mode] #studio .hub-bar :is(#menuToggle,#homeShortcut,#settingsShortcut,#openCommands),
+html[data-color-mode] #studio #navigation :is(#discover,#navSearch) {border-radius:999px}
+html[data-color-mode] #studio .hub-bar :is(#themeTrigger,#lang),
+html[data-color-mode] #studio #studioFooter #wp-open,
+html[data-color-mode] #studio .hub-bar #menuToggle[aria-expanded=true] {
+  background:var(--lg-bend),var(--lg-control);
+  border:1px solid var(--lg-edge);
+  border-radius:999px;
+  box-shadow:var(--lg-edge-lit),var(--lg-depth);
+}
+html[data-color-mode] #studio .hub-bar :is(#themeTrigger,#lang):hover,
+html[data-color-mode] #studio .hub-bar #themeTrigger[aria-expanded=true],
+html[data-color-mode] #studio #studioFooter #wp-open:enabled:hover {background-color:var(--lg-hover)}
+html[data-color-mode] #studio .hub-connection {border:0;padding-right:6px}
+html[data-color-mode] #studio .hub-separator {background:var(--lg-edge)}
+html[data-color-mode] #studio :is(#modeBadge,#pageName) {color:var(--text)}
+
+/* The dock floats inside its existing grid column. Native caption and drag
+   zones remain untouched, and the navigation never obscures the editor. */
+html[data-color-mode] #studio[data-rail] #navigation {
+  top:calc(var(--bar-height) + 12px);bottom:auto;left:5px;
+  width:calc(var(--reserve) - 10px);
+  max-height:calc(100dvh - var(--bar-height) - var(--footer-height) - 24px);
+  background:var(--lg-bend),var(--lg-chrome);
+  backdrop-filter:var(--lg-filter);
+  border:1px solid var(--lg-edge);
+  box-shadow:var(--lg-edge-lit),var(--lg-depth);
+  border-radius:24px;
+  scrollbar-width:none;
+}
+html[data-color-mode] #studio[data-rail=expanded] #navigation {
+  left:8px;width:calc(var(--reserve) - 16px);
+  bottom:calc(var(--footer-height) + 12px);
+}
+html[data-color-mode] #studio #navigation #chooser #devicePicker {
+  color:var(--text);background:transparent;
+}
+html[data-color-mode] #studio[data-rail=collapsed] #navigation #pages {
+  padding:5px 0;gap:6px;
+}
+html[data-color-mode] #studio[data-rail] #navigation #pages a {border-radius:999px}
+html[data-color-mode] #studio[data-rail] #navigation #pages a:hover {background:var(--lg-hover);color:var(--text)}
+html[data-color-mode] #studio[data-rail] #navigation #pages a[aria-current],
+html[data-color-mode] #studio #studioFooter #colorMode button[aria-pressed=true] {
+  background:var(--lg-bend),var(--lg-tint);
+  color:var(--accent);box-shadow:var(--lg-edge-lit);
+}
+html[data-color-mode] #studio #studioFooter #colorMode button {border-radius:999px}
+html[data-color-mode] #studio #navigation #navSearch kbd {border-radius:7px;border-color:var(--line)}
+@media(max-width:960px) {
+  html[data-color-mode] #studio[data-rail=expanded] #navigation {left:4px;width:calc(var(--reserve) - 8px);padding-inline:6px}
+  html[data-color-mode] #studio[data-rail=expanded] #navigation #pages a {padding-inline:8px;gap:6px}
+}
+@media(max-height:650px) {
+  html #studio #navigation #pages {gap:2px}
+  html #studio[data-rail=expanded] #navigation {padding-block:8px}
+}
+
+/* One optical layer per top-level panel, never per key, pixel, or input.
+   The quieter interior tint keeps labels readable against busy photographs. */
+html[data-color-mode] #studio #workspace #surface :is(
+  .km > .panel,.ds-panel,:where(#ds-report),.dl-rail,.dl-hero,
+  .prompt-choices,.prompt-desk,.prompt-help
+) {
+  background:var(--lg-bend),var(--lg-surface);
+  backdrop-filter:var(--lg-panel-filter);
+  border-radius:var(--lg-round);
+  border-color:var(--lg-edge);
+  box-shadow:var(--lg-edge-lit),var(--lg-body-shadow);
+}
+html[data-color-mode] #studio #workspace #surface :is(.ds-transport,.ds-rail) {
+  background:var(--lg-control);
+}
+html[data-color-mode] #studio #workspace #surface .ds-track {
+  background:var(--lg-sheet);backdrop-filter:var(--lg-panel-filter);
+}
+html[data-color-mode] #studio #workspace #surface :is(.prompt-desk,.prompt-help) {
+  margin:12px var(--lg-inset) 0;align-self:start;
+  padding:clamp(20px,2.4vw,34px);--muted:var(--lg-muted);
+}
+html[data-color-mode] #studio #workspace #surface .dl-home .dl-hero {
+  border:1px solid var(--lg-edge);
+  background:
+    radial-gradient(ellipse 70% 36% at 85% -12%,color-mix(in srgb,var(--accent) 8%,transparent),transparent),
+    var(--lg-bend),var(--lg-surface);
+  border-radius:clamp(18px,2.4vw,32px);
+}
+html #studio #workspace #surface .dl-rail,
+html #studio #workspace #surface .prompt-choices {
+  margin-block:12px;
+  margin-left:5px;
+  padding:clamp(15px,1.5vw,22px);
+}
+html[data-color-mode] #studio #workspace #surface .ds-grid {gap:14px}
+html[data-color-mode] #studio #workspace #surface .ds-track {padding-inline:14px;border-radius:16px}
+/* Standalone labels have no parent panel to shield them from the wallpaper. */
+html[data-wallpaper] #studio #workspace #surface :is(.dl-lightstage > .dl-head,.dl-homefoot,.dl-more) {
+  background:var(--lg-bend),var(--lg-chrome);
+  backdrop-filter:var(--lg-filter);
+  border-radius:var(--lg-round);
+  padding:4px 14px;box-shadow:var(--lg-edge-lit),var(--lg-depth);
+}
+html[data-wallpaper] #studio #workspace #surface .dl-homefoot {width:fit-content;align-self:flex-end;margin-right:max(0px,calc((100% - 1030px)/2))}
+html[data-wallpaper] #studio #workspace #surface .dl-more {padding:18px;border:0}
+html[data-wallpaper] #studio #workspace #surface .dl-more .dl-box {background:transparent}
+html[data-wallpaper] #studio #workspace #surface :is(.dl-lightstage > .dl-head,.dl-homefoot)
+  :is(.dl-tag,.dl-badge,.dl-text,.dl-open-matrix,.dl-open-matrix span) {color:var(--lg-muted)}
+html #studio #workspace #surface .dl .dl-looks,
+html #studio #workspace #surface .dl-homebar .dl-actions {
+  display:inline-flex;gap:2px;padding:3px;border-radius:22px;
+  background:var(--lg-bend),var(--lg-chrome);
+  backdrop-filter:var(--lg-filter);box-shadow:var(--lg-edge-lit),var(--lg-depth);
+}
+html #studio #workspace #surface .dl-looks small {padding-inline:10px}
+html #studio #workspace #surface :is(.dl-look,.dl-icon,.dl-text,.dl-open-matrix,.dl-option) {border-radius:999px}
+html #studio #workspace #surface .dl-homebar :is(.dl-look,.dl-icon)[aria-pressed=true] {
+  color:var(--accent);background:var(--lg-bend),var(--lg-tint);border-color:transparent;
+  box-shadow:var(--lg-edge-lit);
+}
+html #studio #workspace #surface .dl-homebar :is(.dl-look,.dl-icon):enabled:hover {color:var(--text);background-color:var(--lg-hover)}
+html #studio #workspace #surface .dl-homeactions button {border-radius:999px}
+html #studio #workspace #surface .dl-homeactions .dl-open-matrix {background:var(--lg-control);box-shadow:var(--lg-edge-lit);padding-inline:17px}
+html #studio #workspace #surface :is(.btn,#copyPrompt,.dl-rail .dl-option,.prompt-choices button) {border-radius:16px}
+html #studio #workspace #surface :is(select,textarea,input[type=text],input[type=number]) {border-radius:12px}
+html #studio #workspace #surface :is(.btn,#copyPrompt,.dl-homeactions button,.dl-rail .dl-option).primary,
+html #studio #workspace #surface .primary[data-configure] {
+  border-radius:999px;
+  background-image:linear-gradient(160deg,#fff2,transparent 45%);
+  box-shadow:inset 0 1px #ffffff48,0 2px 9px color-mix(in srgb,var(--accent) 14%,transparent);
+}
+html #studio #workspace #surface :is(.btn,.dl-homeactions button,.dl-icon,.dl-look):enabled:active {
+  box-shadow:inset 0 1px 4px #080b111f;
+}
+html[data-color-mode] :is(#commands,#consent,#glassConfirm,#wp-dialog,#studio .ds dialog,#notification),
+html[data-color-mode] #studio #themeList {
+  color:var(--text);background:var(--lg-bend),var(--lg-sheet);
+  backdrop-filter:var(--lg-filter);border:1px solid var(--lg-edge);border-radius:22px;
+  box-shadow:var(--lg-edge-lit),0 20px 60px -15px #09081059,0 3px 9px #0c0e1712;
+}
+html[data-color-mode] #studio #themeList {border-radius:18px;padding:6px}
+html[data-color-mode] #studio #themeList [role=option],
+html[data-color-mode] :is(#commands,#glassConfirm,#wp-dialog,#studio .ds dialog) button {border-radius:14px}
+html[data-color-mode] #notification[data-error] {border-color:var(--danger)}
+html[data-color-mode] dialog::backdrop {background:#10142245;backdrop-filter:blur(4px)}
+@supports (appearance:base-select) {
+  html[data-color-mode] #studio select:not(#theme,:disabled,[multiple])::picker(select) {
+    border-color:var(--lg-edge);background:var(--lg-sheet);backdrop-filter:var(--lg-filter);
+    border-radius:18px;box-shadow:var(--lg-edge-lit),var(--lg-depth);
+  }
+  html[data-color-mode] #studio select:not(#theme) option {border-radius:13px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html #studio #navigation #pages a,
+  html #studioFooter #colorMode button,
+  html #studio .hub-bar :is(#themeTrigger,#lang),
+  html #studio #workspace #surface :is(.dl-homeactions button,.dl-look,.dl-icon) {
+    transition:color .14s,background-color .16s ease,box-shadow .18s ease;
+  }
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  html[data-color-mode] #studio, html[data-color-mode] body {
+    --lg-chrome:var(--lg-panel);--lg-surface:var(--lg-panel);--lg-sheet:var(--lg-panel);
+    --lg-filter:none;--lg-panel-filter:none;--lg-control:var(--recess);--lg-bend:none;
+    --lg-hair:transparent;--lg-rim:transparent;--lg-edge:var(--muted);--lg-edge-lit:none;
+  }
+  html[data-color-mode] #studio {background-image:none}
+  html[data-color-mode] dialog::backdrop {backdrop-filter:none}
+}
+@supports not (backdrop-filter:blur(1px)) {
+  html[data-color-mode] #studio,html[data-color-mode] body {
+    --lg-chrome:var(--lg-panel);--lg-surface:var(--lg-panel);--lg-sheet:var(--lg-panel);
+    --lg-filter:none;--lg-panel-filter:none;
+  }
+}
+
+/* A modal is a readable sheet, not an optical lens over the caption controls.
+   Position it in the usable area even in a narrow, short native window. */
+html[data-color-mode] #commands[open] {
+  position:fixed;inset:calc(var(--bar-height) + 16px) 0 auto;
+  margin:0 auto;
+  box-sizing:border-box;
+  width:min(540px,calc(100% - 32px));
+  max-height:calc(100dvh - var(--bar-height) - 32px);
+  display:flex;flex-direction:column;
+  --lg-dialog-filter:blur(15px) saturate(118%);
+}
+html[data-color-mode] #commands[open] .command-search {flex:none;min-width:0}
+html[data-color-mode] #commands[open] #search {min-width:0;flex:1}
+html[data-color-mode] #commands[open] #closeCommands {min-width:46px;flex:none;white-space:nowrap}
+html[data-color-mode] #commands[open] #commandList {min-height:0;overflow:auto;overscroll-behavior:contain}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  html[data-color-mode] #commands[open] {--lg-dialog-filter:none}
+}
+
+/* The native controller joins an open modal so it stays interactive.
+   A filter on the dialog itself changes the containing block of fixed
+   descendants. Put the pane on a separate layer, not around the controller. */
+html[data-color-mode] :is(#commands,#consent,#glassConfirm,#wp-dialog,#studio .ds dialog)[open] {
+  backdrop-filter:none;
+  background:transparent;
+  isolation:isolate;
+}
+html[data-color-mode] :is(#commands,#consent,#glassConfirm,#wp-dialog,#studio .ds dialog)[open]::before {
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  z-index:-1;pointer-events:none;
+  background:var(--lg-bend),var(--lg-sheet);
+  backdrop-filter:var(--lg-dialog-filter,var(--lg-filter));
+}
+
+html[data-color-mode] #glassConfirm {width:min(440px,calc(100vw - 32px))}
+html[data-color-mode] #glass-confirm-title {font-size:20px;margin-bottom:8px}
+html[data-color-mode] #glass-confirm-body {white-space:pre-line;overflow-wrap:anywhere}
+html[data-color-mode] .glass-confirm-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:19px}
+html[data-color-mode] .glass-confirm-actions button {min-width:74px;padding:7px 14px}

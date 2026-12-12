@@ -1,0 +1,161 @@
+﻿/* Surface brightness is independent of the accent. Dark stays native to the base UI.
+   Never recolor pixels in a photo, lighting swatch, hardware LCD or LED canvas. */
+html[data-color-mode="light"] {
+  color-scheme: light;
+  --bg: #f1f3f6; --panel: #fff; --line: #d7dce4; --recess: #f5f7fa;
+  --text: #1b2430; --muted: #505e70; --accent: #006c9c; --selection: #006493;
+  --hover: #e8edf3; --soft: #def2fb; --danger: #ad242e; --amber: #865000;
+  --field-edge:#a2afbf; --good:#146844; --glass:#ffffff;
+  --lift: 0 10px 34px #1a2b451a, 0 2px 5px #1a2b450c;
+  --rim: 0 0 0 1px var(--line), 0 2px 6px #1f345006;
+  color: var(--text); background: var(--bg);
+  scrollbar-color: #a2afbf transparent;
+}
+html[data-color-mode="light"][data-theme="aemeath"] {
+  --accent: #a63162; --selection: #962855; --soft:#fbe8f0;
+  --bg:#f6f3f5; --recess:#faf6f8; --hover:#f3eaf0; --line:#e1d8df;
+}
+html[data-color-mode="dark"] {color-scheme:dark}
+html[data-color-mode="light"] {
+  & body, & #studio {background:var(--bg);color:var(--text)}
+  & .hub-bar {background:var(--glass);border-color:var(--line)}
+  & .hub-bar button, & #discover, & #navSearch,
+  & .crumb-path, & #pageName, & #modeBadge, & #openCommands svg,
+  & #settingsShortcut svg, & #appearanceLabel, & #themeTrigger .hub-chevron {color:var(--muted)}
+  & :is(.hub-connection,kbd) {border-color:var(--line)}
+  & .hub-separator {background:var(--line)}
+  & #modeBadge[data-state=ready]::before {background:var(--good)}
+  & #modeBadge[data-state=checking]::before {background:var(--muted)}
+  & #modeBadge[data-state=busy]::before {background:#6259a6}
+  & #settingsShortcut[aria-pressed=true], & #settingsShortcut[aria-pressed=true] svg {color:var(--accent)}
+  & #themeTrigger, & #lang {color:var(--text);background:var(--recess);border-color:var(--line)}
+  & #themeTrigger:enabled:hover, & #themeTrigger[aria-expanded=true], & #lang:hover {
+    background:var(--hover);border-color:var(--field-edge)
+  }
+  & #devicePicker, & #devicePicker:disabled {color:var(--text);background:transparent}
+  & #themeList {border-color:var(--line);background:var(--panel);box-shadow:var(--lift)}
+  & #themeList [role=option] {color:var(--text)}
+  & #themeList [role=option][data-active] {background:var(--soft);color:var(--accent)}
+  & .hub-bar button:enabled:hover, & #discover:hover, & #navSearch:hover,
+  & #menuToggle[aria-expanded=true] {background:var(--hover);color:var(--text)}
+  & #navigation, & #studio[data-view=devices] #navigation {
+    background:var(--panel);box-shadow:inset -1px 0 var(--line)
+  }
+  & #studio[data-view=devices] #navigation {box-shadow:var(--lift)}
+  & #studio #pages a, & #studio[data-view=devices] #pages a {color:var(--muted)}
+  & #studio #pages a:hover, & #studio[data-view=devices] #pages a:hover {
+    background:var(--hover);color:var(--text)
+  }
+  & #studio #pages a[aria-current], & #studio[data-view=devices] #pages a[aria-current] {
+    background:var(--selection);color:white
+  }
+  & dialog::backdrop, & .ds dialog::backdrop {background:rgb(26 39 57 / 26%)}
+  & dialog, & .ds dialog, & #notification {
+    color:var(--text);background:var(--panel);border-color:var(--line);box-shadow:var(--lift)
+  }
+  & #notification {border-left-color:var(--accent)}
+  & #notification[data-error] {border-left-color:var(--danger)}
+  & #consent p {color:var(--muted)}
+  & #consent #consentError:not(:empty) {color:var(--danger)}
+  & .terms-check {background:var(--recess)}
+  & .command-link, & .prompt-choices button {color:var(--text);background:transparent}
+  & .command-link:enabled:hover, & .prompt-choices button:enabled:hover {
+    color:var(--text);background:var(--hover)
+  }
+  & .command-link[aria-selected=true],
+  & #workspace .prompt-choices button[aria-pressed=true]:not(.primary,.danger),
+  & #workspace .btn[aria-pressed=true]:not(.primary,.danger) {
+    color:var(--accent);background:var(--soft);box-shadow:inset 3px 0 var(--accent)
+  }
+  & #workspace :is(.panel,.card,.ds-panel,.dl-hero) {box-shadow:var(--rim)}
+  & #workspace :is(.prompt-desk,.prompt-help) {box-shadow:none}
+  & #workspace .prompt-choices {background:var(--panel)}
+  & #workspace #surface :is(input[type=text],input[type=number],input:not([type]),textarea,select),
+  & #studio #navigation #chooser select {
+    background:var(--panel);color:var(--text);border-color:var(--field-edge)
+  }
+  & #workspace #surface :is(input[type=text],input[type=number],input:not([type]),textarea,select):enabled:hover {
+    border-color:var(--muted)
+  }
+  & #workspace #surface :is(input,textarea,select):focus-visible {border-color:var(--accent)}
+  & input::placeholder, & textarea::placeholder {color:#657285}
+  & #studio input[type=checkbox]:not(:checked), & #consent input[type=checkbox]:not(:checked) {
+    background:var(--panel);border-color:#77869a
+  }
+  & #studio input[type=checkbox]:enabled:hover, & #consent input[type=checkbox]:enabled:hover {border-color:var(--accent)}
+  & :is(#studio,#consent) input[type=checkbox]:checked::before {border-color:white}
+  & #studio select:not(#theme) option {color:var(--text);background:var(--panel)}
+  & #studio select:not(#theme) option:is(:hover,:focus,:focus-visible,:checked) {
+    color:var(--accent);background:var(--soft)
+  }
+  & #studio select:not(#theme,:disabled,[multiple])::picker-icon {color:var(--muted)}
+  & #studio select:not(#theme,:disabled,[multiple])::picker(select) {
+    color-scheme:light;color:var(--text);background:var(--panel);border-color:var(--line);
+    box-shadow:var(--lift);scrollbar-color:var(--field-edge) var(--panel)
+  }
+  & #workspace #surface :is(.btn,.ds button:not(.ds-cell)):not(.primary,.danger,[aria-pressed=true]),
+  & #consent button:not(.primary), & #closeCommands,
+  & #workspace #surface .ds input[type=file]::file-selector-button {
+    background:var(--recess);color:var(--text);border-color:var(--field-edge);box-shadow:none
+  }
+  & #workspace #surface :is(.btn,.ds button:not(.ds-cell)):not(.primary,.danger,[aria-pressed=true]):enabled:hover,
+  & #consent button:not(.primary):enabled:hover, & #closeCommands:enabled:hover,
+  & #workspace #surface .ds input[type=file]:hover::file-selector-button {
+    color:var(--text);background:var(--hover);border-color:var(--muted)
+  }
+  & #workspace #surface button.primary, & #consent button.primary {
+    color:#fff;background:var(--accent);border-color:transparent;box-shadow:none
+  }
+  & #workspace #surface button.primary:enabled:hover, & #consent button.primary:enabled:hover {
+    color:#fff;background:color-mix(in srgb,var(--accent) 85%,#000)
+  }
+  & #workspace #surface button.danger {color:var(--danger);background:#fff5f5;border-color:#d28c92}
+  & #workspace #surface button.danger:enabled:hover {background:#ffe5e5;border-color:var(--danger)}
+  & #workspace #surface :is(button.btn,select,input,textarea):disabled, & #consent button:disabled {
+    opacity:.65;box-shadow:none
+  }
+  & #workspace .dl {
+    --surface:var(--panel);--canvas:var(--bg);--action:var(--accent);
+    --edge2:var(--line);--secondary:var(--muted)
+  }
+  & #workspace .dl-home {background:var(--bg)}
+  & #workspace .dl-rail {box-shadow:inset -1px 0 var(--line)}
+  & #workspace .dl :is(.dl-homefoot,.dl-homefoot .dl-text,.dl-hero .sub,.dl-context small,
+    .dl-tag,.dl-channels,.dl-badge,.dl-lightstage .dl-tag,.dl-open-matrix span) {color:var(--muted)}
+  & #workspace .dl :is(.dl-rail .dl-head,.dl-rail output,.dl-channels strong,.dl-open-matrix) {color:var(--text)}
+  & #workspace .dl :is(.dl-open-matrix svg,.dl-context .dl-text,.dl-channels [data-source=draft]) {color:var(--accent)}
+  & #workspace .dl .dl-badge::before {background:var(--good)}
+  & #workspace .dl .dl-badge.warn::before {background:var(--amber)}
+  & #workspace .dl .dl-channels [data-source=confirmed] {color:var(--good)}
+  & #workspace .dl [data-job], & #workspace .km .km-bad {color:var(--amber)}
+  & #workspace .dl .dl-error {color:var(--danger)}
+  & #workspace .dl .dl-rail .dl-slider input {accent-color:var(--accent)}
+  & #workspace .dl :is(.dl-text,.dl-icon,.dl-open-matrix,.dl-tab):enabled:hover,
+  & #workspace .dl .dl-icon[aria-pressed=true] {color:var(--accent);background:var(--soft)}
+  & #workspace .dl .dl-tab[aria-pressed=true] {color:var(--accent);border-bottom-color:var(--accent)}
+  & #workspace .dl .dl-rail .dl-option {color:var(--text);border-color:var(--field-edge)}
+  & #workspace .dl .dl-rail .dl-option:enabled:hover {background:var(--hover)}
+  & #workspace .dl .dl-rail .dl-option[aria-pressed=true] {
+    color:var(--accent);background:var(--soft);border-color:var(--accent)
+  }
+  & #workspace .dl .dl-dot {border-color:rgb(13 28 53 / 24%)}
+  & #workspace .dl .dl-dot:hover {outline-color:var(--muted)}
+  & #workspace .km .km-cap {
+    background:#f4f6f9;border-color:#c6cfdc;color:#293448;
+    box-shadow:0 1px 0 #bac6d5
+  }
+  & #workspace .km .km-cap[data-key-index="0"] {background:#dfe5ec;color:var(--text)}
+  & #workspace .km .km-cap:enabled:hover, & #workspace .km .km-cap[aria-pressed=true] {
+    background:var(--soft);color:var(--accent);border-color:var(--accent)
+  }
+  & #workspace .km .km-cap.changed {box-shadow:inset 0 3px #ae6800}
+  & #workspace .ds .ds-display {background:var(--recess)}
+  & #workspace .ds #ds-matrix {outline:5px solid #070b10;border-radius:2px}
+  & #workspace .ds .ds-screen {box-shadow:inset 0 0 0 1px var(--line)}
+  & #workspace .ds .ds-track {color:var(--muted)}
+}
+@media (forced-colors:active) {
+  html[data-color-mode="light"] :focus-visible {outline-color:Highlight}
+  html[data-color-mode="light"] :is(#studio,#consent) input[type=checkbox] {appearance:auto}
+}
+

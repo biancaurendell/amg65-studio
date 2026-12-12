@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AMG65 Studio</title>
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./aemeath.css">
+  <link rel="stylesheet" href="./hub-fonts.css">
+  <link rel="stylesheet" href="./readability.css">
+  <link rel="stylesheet" href="./color-mode.css">
+  <link rel="stylesheet" href="./keyboard-material.css">
+  <link rel="stylesheet" href="./native-window.css">
+  <link rel="stylesheet" href="./wallpaper.css">
+  <link rel="stylesheet" href="./liquid-glass.css">
+  <link rel="stylesheet" href="./liquid-motion.css">
+  <link rel="stylesheet" href="./liquid-optics.css">
+  <link rel="stylesheet" href="./liquid-choices.css">
+  <link rel="stylesheet" href="./liquid-scrollbars.css">
+  <script type="module" src="./liquid-motion.js"></script>
+  <script type="module" src="./liquid-optics.js"></script>
+  <script type="module" src="./wallpaper.js"></script>
+  <script defer src="./native-window.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="studio" data-view="devices" data-rail="collapsed" data-sidebar-mode="collapsed" inert>
+    <header class="hub-bar">
+      <div class="hub-start">
+        <button type="button" id="menuToggle" aria-controls="navigation" aria-expanded="false">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+        </button>
+        <button type="button" id="homeShortcut">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10 4 2 12l8 8M3 12h19"/></svg>
+        </button>
+        <div class="hub-id"><img src="./mark.svg" width="26" height="26" alt=""><strong>AMG65 <span>STUDIO</span></strong></div>
+        <svg class="crumb-path" width="16" height="20" aria-hidden="true" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m5 4 6 6-6 6"/></svg>
+        <h1 id="pageName">AMG65 Studio</h1>
+      </div>
+      <div class="hub-actions">
+        <div class="hub-connection">
+          <div id="activeDevice"></div>
+          <span id="modeBadge" role="status" hidden></span>
+        </div>
+        <div class="hub-appearance" id="appearance">
+        <button id="themeTrigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="themeList" aria-labelledby="appearanceLabel themeText">
+          <span id="appearanceLabel" data-i="appearance"></span><strong id="themeText"></strong>
+          <svg class="hub-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        </button>
+        <div id="themeList" role="listbox" aria-labelledby="appearanceLabel" hidden></div>
+        <select id="theme" tabindex="-1" aria-hidden="true"><option value="default">默认</option><option value="aemeath">爱弥斯</option></select>
+      </div>
+        <label class="hub-locale">
+          <select id="lang"><option value="zh-CN">简体中文</option><option value="en">English</option></select>
+        </label>
+        <span class="hub-separator" aria-hidden="true"></span>
+        <button type="button" id="openCommands" aria-keyshortcuts="Control+k"><span data-i="jump"></span></button>
+        <button type="button" id="settingsShortcut">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.7 2.6 2.4 1.5 2.6-.7 2 3.4-1.9 2.1v2.2l1.9 2.1-2 3.4-2.6-.7-2.4 1.5L14 22h-4l-.7-2.6-2.4-1.5-2.6.7-2-3.4 1.9-2.1v-2.2L2.3 8.8l2-3.4 2.6.7 2.4-1.5z"/><circle cx="12" cy="12" r="3.4"/></svg><span data-i="preferences"></span>
+        </button>
+      </div>
+    </header>
+    <aside id="navigation">
+      <div class="hub-device">
+        <div class="hub-device-line"><span data-i="hardware"></span><button type="button" id="discover"></button></div>
+        <div id="chooser"><select id="devicePicker"></select></div>
+        <div id="connection"><i></i><span id="connectionText"></span></div>
+      </div>
+      <nav id="pages"></nav>
+      <button type="button" id="navSearch"><span data-i="find"></span><kbd>Ctrl K</kbd></button>
+    </aside>
+    <main id="workspace" tabindex="-1"><div id="surface"></div></main>
+    <footer id="studioFooter">
+      <div id="colorMode" role="group" aria-labelledby="schemeLabel">
+        <span id="schemeLabel" data-i="scheme"></span>
+        <button type="button" data-mode="system" data-i="system"></button>
+        <button type="button" data-mode="light" data-i="light"></button>
+        <button type="button" data-mode="dark" data-i="dark"></button>
+      </div>
+      <div id="batteryStatus" role="status" aria-atomic="true">
+        <span id="batterySource"></span>
+        <svg width="27" height="16" viewBox="0 0 27 16" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="14" rx="3" stroke="currentColor" stroke-width="1.6" fill="none"/>
+          <rect x="25" y="5" width="2" height="6" rx="1" fill="currentColor"/>
+          <rect id="batteryFill" x="4" y="4" width="0" height="8" rx="1" fill="currentColor"/>
+        </svg>
+        <span id="batteryText"></span>
+      </div>
+    </footer>
+  </div>
+  <dialog id="consent" aria-labelledby="termsTitle">
+    <div class="terms-top"><img src="./mark.svg" width="40" height="40" alt=""><strong>AMG65 STUDIO</strong><button id="termsLang"></button></div>
+    <h2 id="termsTitle" data-i="before"></h2>
+    <p data-i="terms1"></p><p data-i="terms2"></p><p data-i="terms3"></p>
+    <label class="terms-check"><input type="checkbox" id="agree"><span data-i="agree"></span></label>
+    <p id="consentError" role="alert"></p>
+    <div class="terms-action"><span data-i="preview"></span><button id="accept" class="primary" disabled data-i="accept"></button></div>
+  </dialog>
+  <dialog id="glassConfirm" aria-labelledby="glass-confirm-title" aria-describedby="glass-confirm-body">
+    <h2 id="glass-confirm-title"></h2>
+    <p id="glass-confirm-body"></p>
+    <form method="dialog" class="glass-confirm-actions">
+      <button type="submit" value="no" autofocus></button>
+      <button type="submit" class="primary" value="yes"></button>
+    </form>
+  </dialog>
+  <dialog id="commands" aria-label="Commands">
+    <div class="command-search"><input id="search" autocomplete="off" type="search"><button id="closeCommands">Esc</button></div>
+    <div id="commandList"></div>
+  </dialog>
+  <div id="notification" role="status" hidden></div>
+  <noscript>AMG65 Studio 需要 JavaScript。</noscript>
+</body>
+</html>

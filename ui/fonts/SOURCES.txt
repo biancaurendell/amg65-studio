@@ -1,0 +1,22 @@
+﻿AMG65 Studio / offline type notices
+
+Manrope • Latin, variable wght 200–800
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope).
+Unmodified WOFF2 provided by Google Fonts:
+https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2
+License: SIL Open Font License v1.1, reproduced in OFL-Manrope.txt.
+https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt
+
+AMG Studio Han • Simplified Chinese, variable wght 100–900
+Derived from Noto Sans SC published by Google Fonts.
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Original: https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf
+The font was subset offline to 753 Unicode code points for the Studio interface and
+renamed AMG Studio Han, then packaged as WOFF2 using FontTools 4.69.1.
+The modified font is distributed under the SIL Open Font License v1.1,
+reproduced in OFL-NotoSansSC.txt.
+https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/OFL.txt
+
+These are independent open typefaces, not Logitech or Lineto assets.
+Other fallback typefaces are supplied by the operating system, not bundled here.
+No web font requests are made at runtime.

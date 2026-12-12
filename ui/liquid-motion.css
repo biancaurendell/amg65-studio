@@ -1,0 +1,117 @@
+/* Liquid Lab only. Keep the physical keyboard, LEDs and native caption still. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  /* The lens sits behind the links and never participates in hit testing.
+     Leave the original selection in place when JS/WAAPI isn't available. */
+  /* #pages is also the short-window scroller. Reserve room inside its
+     scrollport for the spring and focus ring, without moving the links.
+     A 196px link at 1.05x needs 4.9px on either side of its centre. */
+  #pages { position:relative; isolation:isolate }
+  html[data-color-mode] #studio[data-rail=expanded] #navigation #pages {
+    margin:0 -6px -8px; padding:8px 6px;
+  }
+  html[data-color-mode] #studio[data-rail=collapsed] #navigation #pages {
+    padding-block:7px;
+  }
+  #pages a.lg-press.lg-release {
+    animation:lg-rebound 425ms ease-in-out both,lg-centre 88ms ease-out both;
+  }
+  .lg-lens {
+    position:absolute; z-index:-1; pointer-events:none; border-radius:999px;
+    background:var(--lg-bend),var(--lg-tint);
+    box-shadow:var(--lg-edge-lit),0 2px 6px -3px #09112a48;
+  }
+  html[data-color-mode] #studio[data-rail] #navigation #pages[data-lg-track] a[aria-current] {
+    background:transparent; box-shadow:none; transition:color .14s;
+  }
+  .lg-lens::before {
+    content:""; position:absolute; inset:0; border-radius:inherit;
+    background:linear-gradient(155deg, #fff2, transparent 37% 61%, var(--lg-hair));
+  }
+  /* Both scale axes are driven independently: short press, quick expansion,
+     then two decreasing counter-swings. The contact point stays put. */
+  .lg-press {
+    transform-origin:var(--lg-x,50%) var(--lg-y,50%);
+    animation:lg-squeeze 96ms cubic-bezier(.18,.78,.26,1) both;
+  }
+  .lg-press:is(button,a,summary,[role=button],[role=tab],[role=option],[role=menuitem]):not([data-lg-motion-kind=key])::after {
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:radial-gradient(ellipse 64px 40px at var(--lg-x,50%) var(--lg-y,50%),
+      #fff4,transparent),var(--lg-bend);
+    box-shadow:var(--lg-edge-lit);
+  }
+  .lg-press.lg-release { animation:lg-rebound 425ms ease-in-out both }
+  .lg-press.lg-release::after { animation:lg-dissolve 260ms ease-out both }
+  .lg-press[data-lg-motion-kind=contained] {animation-name:lg-contained-down}
+  .lg-press.lg-release[data-lg-motion-kind=contained] {animation-name:lg-contained-up}
+  .lg-press[data-lg-motion-kind=key] {animation-name:lg-travel-down}
+  .lg-press.lg-release[data-lg-motion-kind=key] {animation-name:lg-travel-up}
+  .lg-press[data-lg-motion-kind=toggle] {animation-name:lg-toggle-down}
+  .lg-press.lg-release[data-lg-motion-kind=toggle] {animation-name:lg-toggle-up}
+  .lg-press[data-lg-motion-kind=field] {animation:lg-field-hold 100ms ease-out both}
+  .lg-press.lg-release[data-lg-motion-kind=field] {animation:lg-field-settle 360ms ease-out both}
+
+  /* Native pickers and range dragging stay native. Only the thumb changes
+     size; never scale the range track or a select's popup anchor under input. */
+  .lg-press[data-lg-motion-kind=range] {animation:none}
+  .lg-press[data-lg-motion-kind=range]::-webkit-slider-thumb {
+    animation:lg-toggle-down 95ms ease-out both;
+  }
+  .lg-press.lg-release[data-lg-motion-kind=range]::-webkit-slider-thumb {
+    animation:lg-toggle-up 360ms ease-out both;
+  }
+  #themeList:not([hidden]) {
+    transform-origin:65% 0; animation:lg-unfold 320ms ease-out;
+  }
+  @supports (appearance:base-select) {
+    #studio select:not(#theme,[multiple]):open::picker(select) {
+      transform-origin:50% 0;animation:lg-option-bloom 285ms ease-out;
+    }
+  }
+  /* A modal may host an interactive native caption. Never transform the
+     dialog itself (that would capture fixed window buttons). Animate its skin. */
+  html[data-color-mode] :is(#commands,#consent,#glassConfirm,#wp-dialog,#studio .ds dialog)[open]::before {
+    transform-origin:var(--lg-orig-x,50%) var(--lg-orig-y,4%);animation:lg-sheet-bloom 290ms ease-out;
+  }
+}
+@keyframes lg-squeeze {
+  from { scale:1 1 }
+  to { scale:.934 .87 }
+}
+/* Keep the pointer anchored during a press; centre the overshoot on release. */
+@keyframes lg-centre { to { transform-origin:center } }
+@keyframes lg-rebound {
+  0% { scale:.934 .87 }
+  23% { scale:1.05 1.095 }
+  47% { scale:.98 .958 }
+  72% { scale:1.009 1.018 }
+  100% { scale:1 1 }
+}
+@keyframes lg-dissolve { to { opacity:0 } }
+@keyframes lg-unfold {
+  0% { opacity:.15; transform:translateY(-6px) scale(.86,.67) }
+  43% { opacity:1; transform:translateY(1px) scale(1.018,1.055) }
+  70% { transform:scale(.994,.979) }
+  100% { transform:none }
+}
+@keyframes lg-contained-down {from{scale:1 1}to{scale:.964 .88}}
+@keyframes lg-contained-up {
+  0%{scale:.964 .88}30%{scale:1 1}56%{scale:.989 .96}82%{scale:.998 .995}100%{scale:1 1}
+}
+@keyframes lg-travel-down {from{scale:1;translate:0 0}to{scale:.978 .937;translate:0 1px}}
+@keyframes lg-travel-up {
+  0%{scale:.978 .937;translate:0 1px}30%{scale:1 1;translate:0 0}60%{scale:.993 .98}100%{scale:1 1}
+}
+@keyframes lg-toggle-down {from{scale:1}to{scale:.88 .82}}
+@keyframes lg-toggle-up {0%{scale:.88 .82}30%{scale:1.078 1.11}55%{scale:.976 .95}79%{scale:1.01}100%{scale:1}}
+@keyframes lg-field-hold {to{box-shadow:inset 0 1px 3px #fff7,inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}}
+@keyframes lg-field-settle {0%{box-shadow:inset 0 1px 3px #fff7}32%{box-shadow:inset 0 1px 3px #fff9,0 0 0 2px color-mix(in srgb,var(--accent) 36%,transparent)}100%{box-shadow:var(--lg-edge-lit),var(--lg-choice-shade)}}
+@keyframes lg-option-bloom {
+  0%{opacity:.35;scale:.965 .865}56%{opacity:1;scale:1 1.024}82%{scale:1 .992}100%{scale:1 1}
+}
+@keyframes lg-sheet-bloom {
+  0%{opacity:.60;scale:.975 .935}
+  55%{opacity:1;scale:1 .999}100%{opacity:1;scale:1 1}
+}
+@media (prefers-reduced-motion:reduce) {
+  #themeTrigger .hub-chevron { transition:none }
+}

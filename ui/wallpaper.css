@@ -1,0 +1,77 @@
+﻿/* Brightness and artwork remain independent of the application accent.
+   A disabled wallpaper has no active style declarations on the workspace. */
+#studioFooter #wp-open {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:4px 10px;margin:0 18px 0 6px;min-height:30px;flex:none;
+  border:1px solid var(--line);background:var(--panel);color:var(--text);
+  font:inherit;border-radius:5px;
+}
+#studioFooter #wp-open:enabled:hover, html[data-wallpaper] #studioFooter #wp-open {
+  background:var(--soft);color:var(--accent);border-color:var(--accent)
+}
+@media(max-width:1090px) {
+  #studioFooter #wp-open {margin:0 10px 0 5px;padding:4px 7px}
+  #studioFooter #wp-open span {display:none}
+}
+@media(max-width:820px) {
+  #studioFooter #batterySource {display:none}
+}
+#wp-dialog {
+  width:min(94vw,510px);max-height:90vh;overflow:auto;overscroll-behavior:contain;
+  padding:23px;font:15px/1.55 var(--desktop-ui,var(--font));
+  color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px
+}
+#wp-dialog[open] {display:grid;gap:13px}
+#wp-dialog h2 {font:600 20px/1.35 var(--desktop-ui,var(--font))}
+#wp-dialog p,#wp-dialog small {color:var(--muted);font-size:14px;line-height:1.55}
+#wp-dialog .wp-stage {
+  position:relative;display:grid;place-content:center;overflow:hidden;color:var(--muted);
+  background:var(--recess);border-radius:7px;min-height:95px;height:clamp(110px,23vh,194px);
+  border:1px solid var(--line)
+}
+#wp-preview {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#wp-dialog .wp-row,#wp-dialog label {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#wp-dialog label {cursor:pointer}
+#wp-dialog input[type=checkbox] {appearance:auto;width:17px;height:17px;accent-color:var(--accent);margin:0}
+#wp-dialog .wp-row>span {flex:1}
+#wp-dialog #wp-swatch {width:16px;height:16px;border-radius:50%;background:var(--accent)}
+#wp-status {font-size:14px;color:var(--amber);min-height:22px;overflow-wrap:anywhere}
+#wp-dialog button {font-weight:500;font-size:14px}
+#wp-dialog button:not(.primary) {background:var(--recess);color:var(--text);border:1px solid var(--line)}
+#wp-dialog button:enabled:hover {border-color:var(--accent)}
+#wp-dialog button.primary {background:var(--accent);color:#101319}
+html[data-color-mode=light] #wp-dialog button.primary {color:#fff}
+#wp-dialog #wp-clear {color:var(--danger)}
+html[data-wall-accent][data-color-mode=dark] {
+  --accent:var(--wp-night);--selection:color-mix(in srgb,var(--wp-night) 35%,#121722);
+  --soft:color-mix(in srgb,var(--wp-night) 15%,#14171a)
+}
+html[data-wall-accent][data-color-mode=light] {
+  --accent:var(--wp-day);--selection:var(--wp-day);
+  --soft:color-mix(in srgb,var(--wp-day) 11%,white)
+}
+html[data-wallpaper] {--wp-veil:rgb(8 12 20 / 75%);--wp-opacity:89%}
+html[data-wallpaper][data-color-mode=light] {--wp-veil:rgb(248 250 253 / 81%);--wp-opacity:90%}
+html[data-wallpaper] #studio {
+  background-image:linear-gradient(var(--wp-veil),var(--wp-veil)),var(--wp-picture);
+  background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed
+}
+html[data-wallpaper] #studio #workspace #surface :is(.dl-home,.dl-light,.ds-grid,.ds-track,.ds-stage) {
+  background-color:transparent
+}
+html[data-wallpaper] #studio #workspace #surface :is(.km .panel,.ds-panel,.dl-hero,.dl-rail,.prompt-choices,.dl-box) {
+  background-color:color-mix(in srgb,var(--panel) var(--wp-opacity),transparent)
+}
+html[data-wallpaper] #studio #workspace #surface .ds-track {background-color:var(--panel)}
+html[data-wallpaper] #studio #workspace #surface .ds-grid {gap:2px}
+html[data-wallpaper] #studio #workspace #surface :is(.dl-homefoot,.prompt-help,.prompt-desk,.dl-lightstage) {
+  --muted:#e0e4ed
+}
+html[data-wallpaper][data-color-mode=light] #studio #workspace #surface :is(.dl-homefoot,.prompt-help,.prompt-desk,.dl-lightstage) {
+  --muted:#354251
+}
+@media(forced-colors:active) {
+  html[data-wallpaper] #studio {background-image:none}
+  #wp-dialog :focus-visible,#wp-open:focus-visible {outline:2px solid Highlight}
+}
+
