@@ -29,7 +29,9 @@ pub fn lighting_block(s: &LightingState) -> [u8; 16] {
     let mut b = [0u8; 16];
     b[0] = s.effect;
     b[1..4].copy_from_slice(&s.color);
-    b[8] = if s.rainbow { 0 } else { 1 };
+    // The receiver uses 1 for fixed RGB, 0 for rainbow. Static has no rainbow
+    // control; don't inherit a multicolour bit from the previous effect.
+    b[8] = u8::from(s.effect == STATIC_EFFECT || !s.rainbow);
     b[9] = s.brightness;
     b[10] = s.speed;
     b[11] = s.direction;
@@ -37,28 +39,35 @@ pub fn lighting_block(s: &LightingState) -> [u8; 16] {
     b
 }
 
-/// The "Off" effect in the device definition.
-pub const OFF_EFFECT: u8 = 20;
-const STATIC_EFFECT: u8 = 1;
-
-/// The AMG65 receiver's Static effect uses the OEM fixed-RGB color type (0).
-/// Don't also change unrelated receivers or animated mode flags: the latter can
-/// legitimately offer rainbow. This path only sends the normal 0x05 effect
-/// command and never overwrites the user's custom per-key table.
-fn dongle_lighting_block(s: &LightingState, amg65: bool) -> [u8; 16] {
+/// The Windows OEM 1.0.3.1 control path at 0x43b560 copies the color type
+/// directly from the selected profile. On the user's AMG65 receiver, the
+/// OEM's physical fixed-color Breath test used type 0. Older HFD receivers
+/// keep the upstream polarity; do not generalize this to every dongle.
+fn receiver_lighting_block(s: &LightingState, amg65: bool) -> [u8; 16] {
     let mut block = lighting_block(s);
-    if amg65 && s.effect == STATIC_EFFECT {
-        block[8] = 0;
+    if amg65 {
+        if s.effect == OFF_EFFECT {
+            // The OEM's Off list item sends mode 0 with all parameters cleared.
+            block = [0; 16];
+            block[14..16].copy_from_slice(&SIGNATURE);
+        } else {
+            // Colourful and Spectrum have intrinsic multicolour palettes.
+            block[8] = u8::from(matches!(s.effect, 6 | 8) || (s.effect != STATIC_EFFECT && s.rainbow));
+        }
     }
     block
 }
+
+/// The "Off" effect in the device definition.
+pub const OFF_EFFECT: u8 = 20;
+const STATIC_EFFECT: u8 = 1;
 
 /// The lighting block as the USB cable needs it. Confirmed on hardware (AMG65, wired, macOS):
 /// - byte 8 is the other way round from the dongle: 1 = rainbow, 0 = use the colour;
 /// - effect 20 does not turn the backlight off, it shows a fixed rainbow by row, but brightness 0 does.
 pub fn wired_lighting_block(s: &LightingState) -> [u8; 16] {
     let mut b = lighting_block(s);
-    b[8] = u8::from(s.rainbow);
+    b[8] = u8::from(s.effect != STATIC_EFFECT && s.rainbow);
     if s.effect == OFF_EFFECT {
         b[0] = STATIC_EFFECT;
         b[8] = 0;
@@ -280,6 +289,15 @@ fn hid_err(e: hidapi::HidError) -> Error {
     Error::Io(e.to_string())
 }
 
+// A lighting write or its commit may have reached the keyboard even if the
+// response was lost. Do not let the registry replay the complete transaction.
+fn lighting_error(error: Error) -> Error {
+    match error {
+        Error::Io(message) => Error::Device(format!("lighting transfer interrupted: {message}")),
+        other => other,
+    }
+}
+
 /// The two calls the transports make on a HID handle; tests swap in a recorder.
 pub trait Port: Send {
     fn write(&self, data: &[u8]) -> Result<usize>;
@@ -371,18 +389,29 @@ impl Dongle {
         let mut frame = [0u8; 33]; // report ID 0 + 31 payload bytes + checksum
         frame[1..1 + payload.len()].copy_from_slice(payload);
         frame[32] = frame[..32].iter().fold(0u8, |s, b| s.wrapping_add(*b));
-        if self.dev.write(&frame)? == 0 {
-            return Err(Error::Io("write to dongle failed".into()));
+        if self.dev.write(&frame)? < frame.len() {
+            return Err(Error::Io("incomplete write to dongle".into()));
         }
+        // Match the verified OEM 1.0.3.1 write/read cadence on this receiver.
+        // Leave the status/battery and unrelated receivers on their existing path.
+        let oem_lighting = payload.starts_with(&[0x05, 0x10, 0x00]) && self.is_amg65_dongle();
         let deadline = Instant::now() + timeout;
+        if oem_lighting {
+            sleep(Duration::from_millis(5));
+        }
         let mut buf = [0u8; 33];
-        while Instant::now() < deadline {
-            let n = self.dev.read_timeout(&mut buf, 50)?;
+        let mut reads = 0;
+        while Instant::now() < deadline && (!oem_lighting || reads < 20) {
+            reads += 1;
+            let n = self.dev.read_timeout(&mut buf, if oem_lighting { 5 } else { 50 })?;
             if n >= 3 && buf[..3] == payload[..3] {
                 return Ok(Some(buf[..n].to_vec()));
             }
             if n == 33 && buf[0] == 0 && buf[1..4] == payload[..3] {
                 return Ok(Some(buf[1..n].to_vec()));
+            }
+            if oem_lighting {
+                sleep(Duration::from_millis(10));
             }
         }
         Ok(None)
@@ -402,7 +431,13 @@ impl Dongle {
             let len = if k == count - 1 { last_len } else { 28 };
             let mut p = vec![cmd, len, (k & 0xFF) as u8];
             p.extend_from_slice(chunk(data, k * 28, 28));
-            all &= self.transact(&p, Duration::from_millis(100))?.is_some();
+            if self.transact(&p, Duration::from_millis(100))?.is_none() {
+                if cmd == 0x14 {
+                    // Never finish or re-select a partially acknowledged RGB table.
+                    return Ok(false);
+                }
+                all = false;
+            }
             sleep(Duration::from_millis(2));
         }
         Ok(all)
@@ -441,8 +476,8 @@ impl Transport for Dongle {
 
     fn set_lighting(&mut self, s: &LightingState) -> Result<bool> {
         let mut p = vec![0x05, 0x10, 0x00];
-        p.extend_from_slice(&dongle_lighting_block(s, self.is_amg65_dongle()));
-        self.send(&p)
+        p.extend_from_slice(&receiver_lighting_block(s, self.is_amg65_dongle()));
+        self.send(&p).map_err(lighting_error)
     }
 
     fn set_perkey(&mut self, colors: &PerKey, brightness: u8) -> Result<bool> {
@@ -451,14 +486,16 @@ impl Transport for Dongle {
         select.extend_from_slice(&[0; 15]);
         select[3 + 9] = brightness;
         select[3 + 14..3 + 16].copy_from_slice(&SIGNATURE);
-        if !self.send(&select)? {
+        if !self.send(&select).map_err(lighting_error)? {
             return Ok(false);
         }
         let mut table = perkey_table(colors, 0x30C);
         table[0x23E..0x240].copy_from_slice(&SIGNATURE);
-        let all = self.frames(0x14, &table, 21, 0x10)?;
-        // Verified on hardware: the colours only show once the mode is selected again after the upload.
-        Ok(self.send(&select)? && all)
+        if !self.frames(0x14, &table, 21, 0x10).map_err(lighting_error)? {
+            return Ok(false);
+        }
+        // The colours only show once the mode is selected again after a complete upload.
+        self.send(&select).map_err(lighting_error)
     }
 
     fn set_keymap(&mut self, keymap: &Keymap) -> Result<bool> {
@@ -516,13 +553,31 @@ impl Wired {
     }
 
     fn send(&self, payload: &[u8]) -> Result<()> {
+        self.send_report(payload, None)
+    }
+
+    fn send_report(&self, payload: &[u8], expected_ack: Option<u8>) -> Result<()> {
         let mut frame = [0u8; 65];
         frame[1..1 + payload.len()].copy_from_slice(payload);
-        if self.dev.write(&frame)? == 0 {
-            return Err(Error::Io("write to keyboard failed".into()));
+        if self.dev.write(&frame)? < frame.len() {
+            return Err(Error::Io("incomplete write to keyboard".into()));
         }
         let mut reply = [0u8; 64];
-        self.dev.read_timeout(&mut reply, 200)?;
+        let n = self.dev.read_timeout(&mut reply, 200)?;
+        if let Some(expected) = expected_ack {
+            if n < 4 || reply[..3] != [0x04, expected, 0x00] {
+                return Err(Error::Device(format!(
+                    "missing or unexpected lighting acknowledgement (04 {expected:02X})"
+                )));
+            }
+            match reply[3] {
+                0x01 => (),
+                0xFF => return Err(Error::Busy("keyboard busy; retry lighting after it is idle".into())),
+                status => return Err(Error::Device(format!(
+                    "keyboard rejected lighting command 04 {expected:02X} (status {status:02X})"
+                ))),
+            }
+        }
         Ok(())
     }
 
@@ -531,14 +586,23 @@ impl Wired {
         header[0] = 0x04;
         header[1] = cmd;
         header[8] = packets.len() as u8;
-        self.send(&[0x04, 0x18])?;
-        self.send(&header)?;
+        // Validate only the lighting paths. A data report is acknowledged as
+        // 04 41 00 01 regardless of the RGB bytes at the start of its payload.
+        let send = |payload: &[u8], expected: u8| {
+            if matches!(cmd, 0x13 | 0x23) {
+                self.send_report(payload, Some(expected)).map_err(lighting_error)
+            } else {
+                self.send(payload)
+            }
+        };
+        send(&[0x04, 0x18], 0x18)?;
+        send(&header, cmd)?;
         for p in packets {
-            self.send(p)?;
+            send(p, 0x41)?;
         }
-        self.send(&[0x04, 0x02])?;
+        send(&[0x04, 0x02], 0x02)?;
         if commit {
-            self.send(&[0x04, 0xF0])?;
+            send(&[0x04, 0xF0], 0xF0)?;
         }
         Ok(())
     }
@@ -761,7 +825,16 @@ mod parity {
 
     type Log = Arc<Mutex<Vec<(String, String)>>>;
 
+    #[derive(Clone, Copy)]
+    enum Fault {
+        ShortWrite,
+        ReadError,
+        Reply(&'static [u8]),
+    }
+
     struct Recorder {
+        fault: Option<(usize, Fault)>,
+        data_left: Mutex<u8>,
         log: Log,
         name: &'static str,
         dongle: bool,
@@ -773,11 +846,28 @@ mod parity {
             let hex: String = data.iter().map(|b| format!("{b:02x}")).collect();
             self.log.lock().unwrap().push((self.name.to_string(), hex));
             *self.last.lock().unwrap() = data.to_vec();
+            if let Some((step, Fault::ShortWrite)) = self.fault
+                && step == self.log.lock().unwrap().len()
+            {
+                return Ok(data.len() - 1);
+            }
             Ok(data.len())
         }
         fn read_timeout(&self, buf: &mut [u8], _ms: i32) -> Result<usize> {
             let last = self.last.lock().unwrap().clone();
             buf.fill(0);
+            if let Some((step, fault)) = self.fault
+                && step == self.log.lock().unwrap().len()
+            {
+                match fault {
+                    Fault::ShortWrite => panic!("must not read after a short write"),
+                    Fault::ReadError => return Err(Error::Io("lost reply".into())),
+                    Fault::Reply(bytes) => {
+                        buf[..bytes.len()].copy_from_slice(bytes);
+                        return Ok(bytes.len());
+                    }
+                }
+            }
             if self.dongle {
                 // echo the first three payload bytes, like the keyboard
                 buf[..3].copy_from_slice(&last[1..4]);
@@ -786,14 +876,26 @@ mod parity {
                 }
                 Ok(33)
             } else {
-                buf[..4].copy_from_slice(&[0x04, *last.get(2).unwrap_or(&0), 0, 1]);
+                let mut remaining = self.data_left.lock().unwrap();
+                let ack = if *remaining != 0 {
+                    *remaining -= 1;
+                    0x41
+                } else {
+                    if last[1] == 0x04 && matches!(last[2], 0x13 | 0x23) {
+                        *remaining = last[9];
+                    }
+                    last[2]
+                };
+                buf[..4].copy_from_slice(&[0x04, ack, 0, 1]);
                 Ok(4)
             }
         }
     }
 
-    fn port(log: &Log, name: &'static str, dongle: bool) -> Box<dyn Port> {
+    fn port(log: &Log, name: &'static str, dongle: bool, fault: Option<(usize, Fault)>) -> Box<dyn Port> {
         Box::new(Recorder {
+            fault,
+            data_left: Mutex::new(0),
             log: log.clone(),
             name,
             dongle,
@@ -802,25 +904,97 @@ mod parity {
     }
 
     fn transport(kind: &str) -> (Box<dyn Transport>, Log) {
+        transport_with_fault(kind, None)
+    }
+
+    fn transport_with_fault(kind: &str, fault: Option<(usize, Fault)>) -> (Box<dyn Transport>, Log) {
         let log: Log = Arc::default();
         let connection = json!({"type": kind});
         let t: Box<dyn Transport> = if kind == "dongle" {
             Box::new(Dongle {
                 connection,
                 path: CString::default(),
-                dev: port(&log, "main", true),
+                dev: port(&log, "main", true, fault),
                 battery_sample: None,
             })
         } else {
             Box::new(Wired {
                 connection,
                 path: CString::default(),
-                dev: port(&log, "main", false),
+                dev: port(&log, "main", false, fault),
                 hid: Arc::default(),
-                bulk: Some(port(&log, "bulk", false)),
+                bulk: Some(port(&log, "bulk", false, None)),
             })
         };
         (t, log)
+    }
+
+    #[test]
+    fn static_and_off_use_the_right_transport_flags() {
+        let static_rgb = LightingState {
+            effect: STATIC_EFFECT,
+            color: [0xFF, 0x70, 0x6A],
+            brightness: 2,
+            speed: 3,
+            direction: 0,
+            rainbow: false,
+        };
+        for rainbow in [false, true] {
+            let state = LightingState { rainbow, ..static_rgb };
+            let (mut receiver, log) = transport("dongle");
+            assert!(receiver.set_lighting(&state).unwrap());
+            let packets = log.lock().unwrap();
+            assert_eq!(packets.len(), 1);
+            assert_eq!(&packets[0].1[..40], "0005100001ff706a00000000010203000000aa55");
+            assert_eq!(&packets[0].1[64..], "f4");
+            let (mut cable, log) = transport("wired");
+            assert!(cable.set_lighting(&state).unwrap());
+            let packets = log.lock().unwrap();
+            assert_eq!(packets.len(), 5);
+            assert_eq!(&packets[2].1[..34], "0001ff706a00000000000203000000aa55");
+            assert!(packets[4].1.starts_with("0004f0"));
+        }
+        let off = LightingState { effect: OFF_EFFECT, ..static_rgb };
+        assert_eq!(&lighting_block(&off)[..12], &[20, 255, 112, 106, 0, 0, 0, 0, 1, 2, 3, 0]);
+        assert_eq!(&wired_lighting_block(&off)[..12], &[1, 255, 112, 106, 0, 0, 0, 0, 0, 0, 3, 0]);
+    }
+
+    #[test]
+    fn lighting_stops_at_failed_report_and_never_requests_automatic_replay() {
+        for (step, fault) in [
+            (1, Fault::Reply(&[])),
+            (2, Fault::Reply(&[4, 0x13, 0])),
+            (3, Fault::Reply(&[4, 0x13, 0, 1])), // stale header instead of data ACK
+            (3, Fault::ShortWrite),
+            (4, Fault::Reply(&[4, 2, 0, 0xFF])),
+            (5, Fault::Reply(&[4, 0xF0, 0, 0])),
+            (5, Fault::ReadError),
+        ] {
+            let (mut t, log) = transport_with_fault("wired", Some((step, fault)));
+            let err = t.set_lighting(&LightingState::default()).unwrap_err();
+            if step == 4 {
+                assert!(matches!(err, Error::Busy(_)));
+            } else {
+                assert!(matches!(err, Error::Device(_)));
+            }
+            assert_eq!(log.lock().unwrap().len(), step);
+        }
+    }
+
+    #[test]
+    fn partial_perkey_table_never_activates() {
+        for (kind, fault) in [
+            ("wired", Fault::ReadError),
+            ("wired", Fault::Reply(&[4, 0x41, 0, 0xFF])),
+            ("dongle", Fault::ShortWrite),
+            ("dongle", Fault::ReadError),
+            ("dongle", Fault::Reply(&[])),
+        ] {
+            let (mut t, log) = transport_with_fault(kind, Some((4, fault)));
+            let result = t.set_perkey(&PerKey::new(), 3);
+            assert!(matches!(result, Ok(false) | Err(Error::Device(_) | Error::Busy(_))));
+            assert_eq!(log.lock().unwrap().len(), 4);
+        }
     }
 
     #[test]
@@ -986,11 +1160,34 @@ mod tests {
         assert_eq!(&b[14..16], &SIGNATURE);
         assert_eq!(
             lighting_block(&LightingState {
+                effect: 7,
                 rainbow: true,
                 ..Default::default()
             })[8],
             0
         );
+    }
+
+    #[test]
+    fn amg65_receiver_fixed_rgb_matches_confirmed_windows_oem_breath_profile() {
+        let breath = LightingState {
+            effect: 7,
+            color: [0xff, 0, 0xfc],
+            rainbow: false,
+            brightness: 2,
+            speed: 3,
+            direction: 0,
+        };
+        let block = receiver_lighting_block(&breath, true);
+        assert_eq!(block, [7, 0xff, 0, 0xfc, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0xaa, 0x55]);
+        assert_eq!(receiver_lighting_block(&breath, false)[8], 1);
+        assert_eq!(receiver_lighting_block(&LightingState {rainbow: true, ..breath}, true)[8], 1);
+        assert_eq!(receiver_lighting_block(&LightingState {effect: STATIC_EFFECT, rainbow: true, ..breath}, true)[8], 0);
+        assert_eq!(receiver_lighting_block(&LightingState {effect: 6, ..breath}, true)[8], 1);
+        assert_eq!(receiver_lighting_block(&LightingState {effect: 8, ..breath}, true)[8], 1);
+        let off = LightingState {effect: OFF_EFFECT, ..breath};
+        assert_eq!(receiver_lighting_block(&off, true), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xAA, 0x55]);
+        assert_eq!(receiver_lighting_block(&off, false)[0], OFF_EFFECT);
     }
 
     #[test]
@@ -1203,28 +1400,4 @@ fn amg65_battery_report_is_not_a_firmware_status() {
     assert_eq!(amg65_battery_level(&unexpected), None);
     unexpected[0] = 0x02;
     assert_eq!(amg65_battery_level(&unexpected), None);
-}
-
-
-#[cfg(test)]
-#[test]
-fn amg65_dongle_static_uses_fixed_rgb_without_touching_other_effects() {
-    let static_rgb = LightingState {
-        effect: STATIC_EFFECT,
-        color: [0xFF, 0x70, 0x6A],
-        brightness: 2,
-        speed: 3,
-        direction: 0,
-        rainbow: false,
-    };
-    let block = dongle_lighting_block(&static_rgb, true);
-    assert_eq!(&block[..4], &[1, 0xFF, 0x70, 0x6A]);
-    assert_eq!(&block[8..12], &[0, 2, 3, 0]);
-    assert_eq!(&block[14..], &[0xAA, 0x55]);
-    assert_eq!(block.iter().fold(0x15u8, |sum, &value| sum.wrapping_add(value)), 0xF3);
-    assert_eq!(dongle_lighting_block(&static_rgb, false), lighting_block(&static_rgb));
-    let animated = LightingState { effect: 7, ..static_rgb };
-    assert_eq!(dongle_lighting_block(&animated, true), lighting_block(&animated));
-    let leaked_rainbow = LightingState { rainbow: true, ..static_rgb };
-    assert_eq!(dongle_lighting_block(&leaked_rainbow, true)[8], 0);
 }

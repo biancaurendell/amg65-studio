@@ -51,7 +51,9 @@ async function api(path,body) {
   catch { throw Error(t("无法连接本地服务，请重试。","Local service unavailable. Please retry.")) }
   if(response.ok && response.headers.get("content-type")?.startsWith("image/")) return response.blob();
   const result=await response.json().catch(()=>null);
-  if(!response.ok || !result || typeof result!=="object" || result.ok===false){
+  // Device commands have a separate acknowledgement contract from reads and local media.
+  const deviceWrite=writing&&/^\/api\/devices\/[^/]+\/(?:lighting|perkey|keymap|macros|settings|clock|display)$/.test(new URL(path,location.href).pathname);
+  if(!response.ok || !result || typeof result!=="object" || result.ok===false || (deviceWrite&&result.ok!==true)){
     const missingMedia=response.ok&&result?.ok===false&&/\/(?:originals\/(?:boot|screen)|library(?:\/\d+)?)$/.test(path);
     const fallback=missingMedia?t("未找到原厂素材，可以导入自己的图片或 GIF。","Factory media is missing. Import a picture or GIF instead."):
       response.ok?t("操作未完成，请重试。","The request did not complete. Try again."):
@@ -218,7 +220,7 @@ async function render(){
     if(!current())return;
     const ctx={
       root,api:guardedApi,dev,device:selected,devices,definition:payload.definition||{},config:payload.config||{},
-      lighting:payload.lighting||{},status:tab.status,refreshStatus:async()=>{await ping(tab);return tab.status},demo,t,escape:esc,refresh,setView,setDevice:choose,selectDevice:choose,
+      lighting:payload.lighting||{},status:tab.status,refreshStatus:async()=>{if(busyCount)return {busy:true};await ping(tab);return tab.status},demo,t,escape:esc,refresh,setView,setDevice:choose,selectDevice:choose,
       inventory,signal:tab.ctrl.signal,isCurrent:current,onDispose(fn){if(current())tab.cleanups.push(fn);else fn()},
       toast(message,error){if(current())toast(message,error)}
     };

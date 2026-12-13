@@ -48,6 +48,74 @@ module.exports=async({page,ep,el,click,nav,get,post,waitUntil,check,writes,block
       const dir=el('select[name=direction]'),other=await dir.evaluate(s=>[...s.options].find(o=>o.value!==s.value).value);
       const d=await only('lighting',()=>dir.selectOption(other));assert.equal(String(d.direction),other);
     });
+    await check('static clears rainbow in memory and sends only the chosen RGB over the preset route',async()=>{
+      const fixed=(q,rgb)=>{
+        assert.equal(q.effect,1);assert.deepEqual(q.color,rgb);
+        assert.equal(q.rainbow,false);assert(!Object.hasOwn(q,'colors'));
+      };
+      fixed(await only('lighting',()=>choose(1)),[49,148,238]);
+      assert.equal(await el('[name=rainbow]').count(),0);
+      const restored=await only('lighting',()=>choose(11));
+      assert.equal(restored.rainbow,false);assert(!await el('[name=rainbow]').isChecked());
+      await only('lighting',()=>choose(1));
+      const swatches=[
+        ['#ff0000',[255,0,0]],['#ff8000',[255,128,0]],['#ffff00',[255,255,0]],
+        ['#00ff00',[0,255,0]],['#00ffff',[0,255,255]],['#0000ff',[0,0,255]],
+        ['#8000ff',[128,0,255]],['#ff88ce',[255,136,206]],
+        ['#ffffff',[255,255,255]],['#000000',[0,0,0]],
+      ];
+      assert.equal(await page.locator('[data-color]').count(),swatches.length);
+      for(const [color,expected] of swatches){
+        const selector='[data-color="'+color+'"]';
+        assert((await el(selector).getAttribute('aria-label')).endsWith(color.toUpperCase()));
+        fixed(await only('lighting',()=>click(selector)),expected);
+        assert.equal(await el(selector).getAttribute('aria-pressed'),'true');
+      }
+      fixed(await only('lighting',()=>hex('#1478cf')),[20,120,207]);
+      fixed(await only('lighting',()=>el('input[name=color]').evaluate(e=>{
+        e.value='#0077dd';e.dispatchEvent(new Event('input',{bubbles:true}));
+        e.value='#ff0000';e.dispatchEvent(new Event('change',{bubbles:true}));
+      })),[255,0,0]);
+      fixed(await only('lighting',()=>click('[data-reapply]')),[255,0,0]);
+      const preview=await el('.dl-light .dl-key[data-led="33"]').evaluate(e=>{
+        const led=getComputedStyle(e,'::after');
+        return [led.backgroundColor,parseFloat(led.height),getComputedStyle(e,'::before').backgroundColor];
+      });
+      assert.equal(preview[0],'rgb(153, 0, 0)');assert(preview[1]>=2);assert.notEqual(preview[0],preview[2]);
+    });
+    await check('brief receiver contention retries status only, keeps the newest color and posts once',async()=>{
+      const url='**'+ep+'/status';
+      let busy=true,reads=0;
+      const hold=route=>{
+        if(!busy)return route.fallback();
+        reads++;return route.fulfill({json:{linked:true,connection:'dongle',busy:true}});
+      };
+      await page.route(url,hold);
+      try{
+        const q=await only('lighting',async()=>{
+          await hex('#223344');
+          await waitUntil(()=>reads>0&&el('[data-hint]').isVisible());
+          assert(await el('[data-reapply]').isDisabled());
+          await hex('#1478cf');busy=false;
+        });
+        assert.equal(q.effect,1);assert.deepEqual(q.color,[20,120,207]);assert.equal(q.rainbow,false);
+        assert(!await el('[data-retry]').isVisible());
+      }finally{await page.unroute(url,hold)}
+    });
+    await check('sustained busy times out, does not replay, and allows an explicit retry',async()=>{
+      const url='**'+ep+'/status', i=writes.length;
+      const hold=route=>route.fulfill({json:{linked:true,connection:'dongle',busy:true}});
+      await page.route(url,hold);
+      try{
+        await hex('#7645bb');
+        await el('[data-retry]').waitFor({state:'visible'});
+        assert((await el('[data-failure]').innerText()).trim());
+        assert.equal(writes.length,i);
+      }finally{await page.unroute(url,hold)}
+      await refresh();await pause(450);assert.equal(writes.length,i);
+      const q=await only('lighting',()=>click('[data-retry]'));assert.deepEqual(q.color,[118,69,187]);
+      await only('lighting',()=>choose(11));
+    });
     await check('delayed demo acknowledgement serializes edits and retains the latest value',async()=>{
       const match='**'+ep+'/lighting';
       const sent=[];let pending=0,peak=0;
@@ -68,6 +136,7 @@ module.exports=async({page,ep,el,click,nav,get,post,waitUntil,check,writes,block
     });
     await check('entering paint and changing the brush are local; one key press writes one color',async()=>{
       await quiet(async()=>{await click('[data-effect="128"]');await click('[data-brush=draw]');await hex('#b24719')});
+      assert(!await el('[data-reapply]').isVisible());
       const q=await only('perkey',()=>click('[data-led="33"]'));
       assert.deepEqual(q.colors['33'],[178,71,25]);assert.deepEqual((await config()).perkey['33'],q.colors['33']);
     });

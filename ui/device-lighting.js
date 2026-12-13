@@ -1,6 +1,6 @@
 import { appIcon } from "./aemeath-icons.js";
 import {keyboardLooks, syncKeyboardLook, keyMaterial, keyArtwork} from "./keyboard-material.js";
-// Studio / device desk and lighting. All previews are local, writes are explicit.
+// Studio / device desk and lighting. Previews stay local until a committed edit.
 const css = `
 .dl { display:grid; gap:17px; min-width:0; container-type:inline-size; }
 .dl * { box-sizing:border-box; }
@@ -198,6 +198,14 @@ const css = `
   background:color-mix(in srgb,var(--tint,transparent) 61%,transparent);
   box-shadow:none;
 }
+/* Keep the molded keycap and its artwork intact. The light shines through the
+   lower lip only in the lighting editor, not on the device desk or key map. */
+#workspace #surface .dl-light .amg-keyboard.dl-65[data-look] .dl-key::after {
+  pointer-events:none;inset:auto 7% 1px;height:clamp(2px,.36cqw,4px);
+  background:var(--tint,transparent);opacity:1;border-radius:99px;
+  box-shadow:0 -.13cqw .63cqw var(--tint,transparent);
+}
+.dl .dl-lightstage [data-reapply] {margin-inline-start:auto;}
 .dl .dl-65 .dl-key[data-kind=modifier] {--cap:#3c444c;--ink:#e6ebef;}
 .dl .dl-65 .dl-key[data-kind=escape] {--cap:#d9dde0;--ink:#20262c;}
 html[data-theme=aemeath] .dl .dl-65 .dl-key[data-kind=escape] {--cap:#e4b9ca;--ink:#28212a;}
@@ -254,7 +262,12 @@ html[data-theme=aemeath] .dl .dl-65 .dl-key[data-kind=escape] {--cap:#e4b9ca;--i
 const names = ['','常亮','触发点亮','触发熄灭','星光','飘雪','缤纷','呼吸','光谱','喷泉','交错','波浪','旋转','爆发','发射','涟漪','流动','脉冲','雨幕','穿梭','关闭'];
 names[128]='逐键绘色';
 const groups = {steady:'氛围',moving:'动态',typing:'按键响应',custom:'自定义',off:'关闭'};
-const swatches=['#ff706a','#ffb153','#ecdb68','#74ea9c','#52dce9','#5c9bff','#bb86ff','#ff88ce','#ffffff','#000000'];
+const swatches=[
+  ['#ff0000','红色','Red'],['#ff8000','橙色','Orange'],['#ffff00','黄色','Yellow'],
+  ['#00ff00','绿色','Green'],['#00ffff','青色','Cyan'],['#0000ff','蓝色','Blue'],
+  ['#8000ff','紫色','Purple'],['#ff88ce','爱弥斯粉','Aemeath Pink'],
+  ['#ffffff','白色','White'],['#000000','黑色','Black'],
+];
 const drafts = new Map();
 const clamp=(v,n=255)=>Math.max(0, Math.min(n,Math.round(Number(v)||0)));
 const rgb = v=> Array.isArray(v)&&v.length===3?v.map(x=>clamp(x)):[0,0,0];
@@ -271,6 +284,7 @@ function session(ctx) {
     const base={effect:byId(d,l)?l.effect:first, brightness:clamp(l.brightness??5,spec.brightness_max??5),
       speed:clamp(l.speed??3,spec.speed_max??5),direction:spec.directions?.find(v=>v.value===l.direction)?.value??0,
       color:rgb(l.color||[72,211,231]),rainbow:!!l.rainbow,colors:{}};
+    if(!byId(d,base)?.controls?.includes('rainbow'))base.rainbow=false;
     for(const k of physical(d)) if(k.led!=null && config.perkey?.[k.led]) base.colors[k.led]=rgb(config.perkey[k.led]);
     drafts.set(id,{s:structuredClone(base),saved:base,history:[],dirty:false,brush:'draw'});
   }
@@ -646,16 +660,22 @@ export function renderLighting(ctx){
       <div class="dl-head"><div class="dl-info"><span class="dl-tag">${esc(d.name)}</span><span class="dl-badge" data-state></span></div>
       <div class="dl-actions">${matrixAction(ctx)}<button class="dl-text" data-pause></button></div></div>
       ${board(ctx,true)}${displayJob()}
-      <div class="dl-foot"><small data-hint role="status" hidden></small><button class="btn" data-retry hidden>${t('重试','Retry')}</button></div>
+      <div class="dl-foot"><small data-hint role="status" hidden></small>
+        <button type="button" class="dl-text" data-reapply hidden>${t('重发当前灯效','Resend effect')}</button>
+        <button type="button" class="btn" data-retry hidden>${t('重试','Retry')}</button></div>
       <p class="dl-error" role="alert" data-failure></p>
     </section></div>`;
   syncKeyboardLook(ctx,$('.dl-65'));
   const preview=livePreview(ctx,local);
   function update(){
     const e=current(), reason=blocked(ctx,e.perkey?'perkey':'lighting');
-    $('[data-retry]').hidden=!retry||writing;
-    $('[data-hint]').hidden=!writing;
-    $('[data-hint]').textContent=writing?t('正在应用…','Applying…'):'';
+    const pending=writing||!!queued;
+    $('[data-retry]').hidden=!retry||pending;
+    $('[data-retry]').disabled=!!reason;
+    $('[data-reapply]').hidden=!!e.perkey||!!retry;
+    $('[data-reapply]').disabled=!!reason||pending||local.dirty;
+    $('[data-hint]').hidden=!pending;
+    $('[data-hint]').textContent=writing?t('正在应用…','Applying…'):queued?t('等待应用…','Pending…'):'';
     $('[data-state]').textContent=connection(ctx);
     $('[data-state]').classList.toggle('warn',!!reason);
     if($('[data-undo]')) $('[data-undo]').disabled=!local.history.length;
@@ -687,10 +707,23 @@ export function renderLighting(ctx){
     const payload=e.perkey?{colors,brightness:snapshot.brightness}:lighting;
     writing=true;update();
     try{
-      const st=await ctx.api(ctx.dev('status'));
-      if(!active())return;
-      const reason=blocked(ctx,route,st);
-      if(reason)throw new Error(reason);
+      // Join the app's in-flight status read. Only retry a busy preflight, never
+      // a write or a disconnected device. Newer committed edits supersede this one.
+      const delays=[100,200,350];
+      for(let attempt=0;;attempt++){
+        if(!active()||queued||current().id!==e.id)return;
+        const st=await ctx.refreshStatus();
+        if(!active()||current().id!==e.id)return;
+        if(st.busy&&!st.error&&st.linked!==false&&attempt<delays.length){
+          await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
+          continue;
+        }
+        const reason=blocked(ctx,route,st);
+        if(reason)throw new Error(reason);
+        if(!ctx.demo&&(st.linked!==true||!st.connection))throw new Error(t('请连接或唤醒键盘。','Connect or wake the keyboard.'));
+        break;
+      }
+      if(queued)return;
       const reply=await ctx.api(ctx.dev(route),payload);
       if(reply?.ok===false)throw new Error(reply.error||t('设备未应答','No response'));
       local.saved=snapshot;
@@ -711,8 +744,12 @@ export function renderLighting(ctx){
       local.s=structuredClone(local.saved);local.history=[];local.dirty=false;
     }
   });
+  $('[data-reapply]').onclick=()=>{
+    if(!active()||current().perkey||retry||queued||writing||local.dirty||blocked(ctx,'lighting'))return;
+    queueCurrent();
+  };
   $('[data-retry]').onclick=()=>{
-    if(!retry||writing)return;
+    if(!active()||!retry||queued||writing||$('[data-retry]').disabled)return;
     queued=retry;retry=null;eligibleAt=performance.now();
     $('[data-failure]').textContent='';update();arm();
   };
@@ -735,7 +772,10 @@ export function renderLighting(ctx){
   function choose(id){
     if(id==null||id===local.s.effect)return;
     local.s.effect=id;
-    if(id!==custom?.id)local.lastPreset=id;
+    if(id===custom?.id){
+      clearTimeout(timer);queued=null;retry=null;
+      $('[data-failure]').textContent='';
+    }else local.lastPreset=id;
     local.brush='draw';settings();changed(id!==custom?.id);
   }
   if(custom)$('[data-tab=paint]').onclick=()=>choose(custom.id);
@@ -744,6 +784,7 @@ export function renderLighting(ctx){
 }
   function settings(){
     const e=current(),s=local.s,has=k=>e.controls?.includes(k);
+    if(!has('rainbow'))s.rainbow=false;
     $('[data-naming]').hidden=true;
     $('[data-title]').textContent=label(e,t);
     $('.dl-keys').classList.toggle('paint',!!e.perkey);
@@ -758,7 +799,7 @@ export function renderLighting(ctx){
       ${has('speed')?slider('speed',t('速度','Speed'),clamp(spec.speed_max??5)):''}
       ${has('direction')?`<label class="dl-head">${t('方向','Direction')}<select name="direction">${spec.directions.map(o=>`<option value="${Number(o.value)}" ${o.value===s.direction?'selected':''}>${esc(t(['向右','向左','向上','向下'][o.value]||o.name,o.name))}</option>`).join('')}</select></label>`:''}
       ${has('rainbow')?`<label class="dl-info"><input type="checkbox" name="rainbow" ${s.rainbow?'checked':''}>${t('多彩模式','Rainbow colours')}</label>`:''}
-      ${has('color')?`<div class="dl-slot"><div class="dl-head"><span>${e.perkey?t('画笔颜色','Brush colour'):t('灯光颜色','Colour')}</span><div class="dl-hue"><input type="color" name="color" aria-label="RGB" value="${h}"><input type="text" name="hex" aria-label="Hex" maxlength="7" value="${h}"></div></div><div class="dl-hue">${swatches.map(c=>`<button class="dl-dot" data-color="${c}" aria-label="${c}" style="--sample:${c}" aria-pressed="${c===h}"></button>`).join('')}</div></div>`:''}
+      ${has('color')?`<div class="dl-slot"><div class="dl-head"><span>${e.perkey?t('画笔颜色','Brush colour'):t('灯光颜色','Colour')}</span><div class="dl-hue"><input type="color" name="color" aria-label="RGB" value="${h}"><input type="text" name="hex" aria-label="Hex" maxlength="7" value="${h}"></div></div><div class="dl-hue">${swatches.map(([c,zh,en])=>{const name=`${t(zh,en)} · ${c.toUpperCase()}`;return `<button type="button" class="dl-dot" data-color="${c}" aria-label="${name}" title="${name}" style="--sample:${c}" aria-pressed="${c===h}"></button>`}).join('')}</div></div>`:''}
       ${e.perkey?`<div class="dl-head"><span>${t('已点亮','Lit keys')}</span><output data-count></output></div><div class="dl-actions">${[['draw',t('画笔','Brush')],['erase',t('橡皮','Eraser')],['pick',t('取色','Picker')]].map(([key,title])=>`<button class="dl-option" data-brush="${key}" aria-pressed="${key===local.brush}">${title}</button>`).join('')}</div>
       <div class="dl-actions"><button class="dl-option" data-fill>${t('全部填充','Fill all')}</button><button class="dl-option" data-clear>${t('全部清空','Clear')}</button><button class="dl-option" data-undo>${t('撤销一笔','Undo stroke')}</button></div>`:''}`;
     $('[data-note]').textContent=e.perkey?t('拖动绘色，右键擦除。空白键不亮。','Drag to paint, right-click to erase. Blank keys stay off.'):

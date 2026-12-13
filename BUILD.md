@@ -48,3 +48,7 @@ Get-FileHash -Algorithm SHA256 $exe
 
 如要验证安装包，在 Windows 本机运行 `packaging/test-windows.ps1 -Setup <安装包> -PortableZip <便携包>`。它只在临时目录提取、启动隔离的演示模式、测试卸载，不注册正式安装、不连接真实键盘。
 
+
+Windows 桌面版在同一会话、配置目录和模式下只运行一个实例。重复启动会唤回原窗口，包括收进托盘的窗口。浏览器、无界面模式和命令行工具不受影响。
+
+使用 & .\tests\ui\single-instance.ps1 -Exe $exe 验证并发启动和恢复窗口；使用 node tests/ui/command-matrix.cjs <exe> 验证有线和 2.4G 的模拟命令。两项测试均不写入真实键盘。设备限制见 [命令验证](docs/command-verification.md)。

@@ -241,6 +241,11 @@ impl State {
 
     /// Change one saved value and write the file; a crash mid-write must not leave a truncated file.
     pub fn put(&self, device_id: &str, key: &str, value: Value) -> Result<()> {
+        self.update_device(device_id, |entry| entry[key] = value)
+    }
+
+    /// Commit related fields together, including when demo mode keeps them only in memory.
+    fn update_device(&self, device_id: &str, update: impl FnOnce(&mut Value)) -> Result<()> {
         let mut data = lock(&self.data);
         // Publish settings (including write consent) only after durable save succeeds.
         let mut next = data.clone();
@@ -250,7 +255,7 @@ impl State {
         if !entry.is_object() {
             *entry = json!({});
         }
-        entry[key] = value;
+        update(entry);
         if self.readonly.load(Ordering::Relaxed) {
             *data = next;
             return Ok(());
@@ -607,11 +612,30 @@ impl Manager {
     }
 
     pub fn set_lighting(&self, id: &str, data: &Value) -> Result<(bool, Value)> {
-        let s = LightingState::from_value(data, &self.def(id)?["lighting"])?;
-        let ok = self.run(id, |dev| dev.set_lighting(&s))?;
-        if ok && !self.demo() {
-            self.state.put(id, "lighting", s.to_value())?;
+        let d = self.def(id)?;
+        let mut s = LightingState::from_value(data, &d["lighting"])?;
+        let effect = d["lighting"]["effects"]
+            .as_array()
+            .and_then(|effects| effects.iter().find(|e| e["id"] == s.effect))
+            .ok_or_else(|| Error::Bad("unknown lighting effect".into()))?;
+        if effect["perkey"] == true {
+            return bad("use the perkey endpoint to upload individual key colours");
         }
+        // An old rainbow flag from a different preset must not override a solid colour.
+        if !effect["controls"]
+            .as_array()
+            .is_some_and(|controls| controls.iter().any(|c| c == "rainbow"))
+        {
+            s.rainbow = false;
+        }
+        // Keep the device slot locked until its acknowledgement has been published.
+        let ok = self.feature(id, "lighting", |dev| {
+            if !dev.set_lighting(&s)? {
+                return Ok(false);
+            }
+            self.state.put(id, "lighting", s.to_value())?;
+            Ok(true)
+        })?;
         Ok((ok, s.to_value()))
     }
 
@@ -766,17 +790,34 @@ impl Manager {
                 .map_err(|_| Error::Bad(format!("'{k}' is not an LED index")))?;
             cols.insert(led, c);
         }
-        let max = self.def(id)?["lighting"]["brightness_max"]
-            .as_i64()
-            .unwrap_or(5);
+        let d = self.def(id)?;
+        let effect = d["lighting"]["effects"]
+            .as_array()
+            .and_then(|effects| effects.iter().find(|e| e["perkey"] == true))
+            .ok_or_else(|| Error::Device("no per-key lighting mode defined".into()))?;
+        let max = d["lighting"]["brightness_max"].as_i64().unwrap_or(5);
         let brightness = int(brightness, "brightness")?.clamp(0, max.clamp(0, 255)) as u8;
         let stored: Map<String, Value> = cols
             .iter()
             .map(|(k, v)| (k.to_string(), json!(v)))
             .collect();
-        self.state
-            .put(id, "perkey", Value::Object(stored.clone()))?;
-        let ok = self.feature(id, "perkey", |dev| dev.set_perkey(&cols, brightness))?;
+        let ok = self.feature(id, "perkey", |dev| {
+            if !dev.set_perkey(&cols, brightness)? {
+                return Ok(false);
+            }
+            // One acknowledged upload changes both the active effect and the colour table.
+            // Keep the brush colour, speed and direction available for the next preset.
+            self.state.update_device(id, |entry| {
+                if !entry["lighting"].is_object() {
+                    entry["lighting"] = LightingState::default().to_value();
+                }
+                entry["lighting"]["effect"] = effect["id"].clone();
+                entry["lighting"]["brightness"] = json!(brightness);
+                entry["lighting"]["rainbow"] = json!(false);
+                entry["perkey"] = Value::Object(stored.clone());
+            })?;
+            Ok(true)
+        })?;
         Ok((ok, json!({"colors":stored,"brightness":brightness})))
     }
 
@@ -830,6 +871,83 @@ impl Manager {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // No user definitions, state files or HID access in these tests.
+    fn lighting_demo() -> Manager {
+        let d: Value = serde_json::from_str(include_str!("../devices/leobog-amg65.json")).unwrap();
+        Manager {
+            defs: RwLock::new(Definitions {
+                map: BTreeMap::from([("test".into(), d)]),
+                problems: Vec::new(),
+            }),
+            state: State {
+                data: Mutex::new(Map::new()),
+                readonly: AtomicBool::new(true),
+            },
+            slots: Mutex::new(HashMap::new()),
+            last_status: Mutex::new(HashMap::new()),
+            hid: Arc::new(Hid::default()),
+            demo: AtomicBool::new(true),
+        }
+    }
+
+    #[test]
+    fn lighting_routes_restore_the_last_acknowledged_mode() {
+        let m = lighting_demo();
+        let preset = json!({"effect":7,"rainbow":true,"color":[17,18,19]});
+        let (_, saved) = m.set_lighting("test", &preset).unwrap();
+        assert_eq!(saved["rainbow"], true);
+        assert_eq!(m.lighting("test"), saved);
+        assert!(m.set_lighting("test", &json!({"effect":128})).is_err());
+        assert_eq!(m.lighting("test"), saved);
+
+        let colors = json!({"17":[100,12,3]});
+        assert!(m.save_perkey("test", &colors, &json!(2)).unwrap().0);
+        let active = m.lighting("test");
+        assert_eq!(active["effect"], 128);
+        assert_eq!(active["brightness"], 2);
+        assert_eq!(active["rainbow"], false);
+        assert_eq!(active["color"], preset["color"]);
+        assert_eq!(m.config("test")["perkey"], colors);
+
+        let solid = json!({"effect":1,"rainbow":true});
+        let (_, saved) = m.set_lighting("test", &solid).unwrap();
+        assert_eq!(saved["rainbow"], false);
+        assert_eq!(m.lighting("test"), saved);
+        assert_eq!(m.config("test")["perkey"], colors);
+    }
+
+    #[test]
+    fn unacknowledged_lighting_does_not_replace_any_saved_fields() {
+        struct NoAck(Value);
+        impl Transport for NoAck {
+            fn connection(&self) -> &Value {
+                &self.0
+            }
+            fn path(&self) -> Option<&std::ffi::CStr> {
+                None
+            }
+            fn status(&mut self) -> Result<Value> {
+                unreachable!()
+            }
+            fn set_lighting(&mut self, _: &LightingState) -> Result<bool> {
+                Ok(false)
+            }
+            fn set_perkey(&mut self, _: &PerKey, _: u8) -> Result<bool> {
+                Ok(false)
+            }
+        }
+
+        let m = lighting_demo();
+        let colors = json!({"17":[100,12,3]});
+        assert!(m.save_perkey("test", &colors, &json!(2)).unwrap().0);
+        let before = m.lighting("test");
+        *lock(&m.slot("test")) = Some(Box::new(NoAck(json!({"type":"dongle"}))));
+        assert!(!m.save_perkey("test", &json!({}), &json!(5)).unwrap().0);
+        assert!(!m.set_lighting("test", &json!({"effect":1})).unwrap().0);
+        assert_eq!(m.lighting("test"), before);
+        assert_eq!(m.config("test")["perkey"], colors);
+    }
 
     #[test]
     fn macro_write_reapplies_map_only_after_confirmed_upload() {

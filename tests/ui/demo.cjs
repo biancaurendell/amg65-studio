@@ -104,7 +104,7 @@ async function post(route,action){
   assert.equal((await get('/api/devices')).demo,true);
   const [res]=await Promise.all([page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname===ep+'/'+route,{timeout:5000}), action()]);
   const body=await res.json();
-  assert(res.ok()&&body.ok!==false,route+' rejected '+JSON.stringify(body).slice(0,200));
+  assert(res.ok()&&body.ok===true,route+' rejected '+JSON.stringify(body).slice(0,200));
   return res.request().postDataJSON();
 }
 const config=async()=> (await get(ep)).config;
@@ -429,6 +429,27 @@ async function run(){
     console.log('Source centre comparison: 315 matched cells, '+lit+' lit, one still frame.');
   });
   await require('./auto-lighting.cjs')({page,ep,el,click,nav,get,post,waitUntil,check,writes,blocked,config,shot,assert,setOffline:value=>{offline=value}});
+  await check('malformed write acknowledgements do not become confirmed lighting',async()=>{
+    await nav('lighting');
+    const old=(await get(ep+'/display/preview')).lighting;
+    const slider=el('[name=brightness]');
+    const value=Number(await slider.inputValue())===3?4:3;
+    const match='**'+ep+'/lighting';
+    for(const bad of [{},{ok:0},{ok:'false'}]){
+      const hold=route=>route.request().method()==='POST'?route.fulfill({status:200,json:bad}):route.fallback();
+      await page.route(match,hold);
+      try{
+        const sent=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname===ep+'/lighting');
+        await slider.evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));},String(value));
+        await sent;
+        await el('[data-retry]').waitFor({state:'visible'});
+        assert((await el('[data-failure]').innerText()).trim());
+        assert.deepEqual((await get(ep+'/display/preview')).lighting,old,'a missing ack appeared as a successful write');
+      }finally{await page.unroute(match,hold);}
+    }
+    await post('lighting',()=>click('[data-retry]'));
+    await waitUntil(async()=>+(await get(ep+'/display/preview')).lighting.settings.brightness===value);
+  });
   await check('remap A to F13 then roll back',async()=>{
     const previous=(await config()).keymap;
     await nav('keys');await click('[data-key-index="49"]');

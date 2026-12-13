@@ -4,6 +4,8 @@
 
 mod error;
 mod hid;
+#[cfg(windows)]
+mod instance;
 mod json;
 mod media;
 mod originals;
@@ -84,6 +86,18 @@ fn main() -> ExitCode {
         _ => {}
     }
 
+    // Only native desktop launches participate. CLI imports, browsers and
+    // headless automation neither claim nor wake the desktop instance.
+    #[cfg(windows)]
+    let instance = if !flag("--browser") && !flag("--headless") {
+        match instance::Instance::claim(&paths::home(), flag("--demo")) {
+            Ok(Some(primary)) => Some(primary),
+            Ok(None) => return ExitCode::SUCCESS,
+            Err(e) => return fail(&e.into()),
+        }
+    } else {
+        None
+    };
     let manager = registry::Manager::new(flag("--demo"));
     let app = server::App::new(manager);
     if flag("--browser") || flag("--headless") {
@@ -113,7 +127,12 @@ fn main() -> ExitCode {
         Ok(p) => p,
         Err(e) => return fail(&e),
     };
-    window::run(&format!("http://127.0.0.1:{port}/"), app)
+    window::run(
+        &format!("http://127.0.0.1:{port}/"),
+        app,
+        #[cfg(windows)]
+        instance.expect("native startup owns the instance lock"),
+    )
 }
 
 fn usage() -> ExitCode {

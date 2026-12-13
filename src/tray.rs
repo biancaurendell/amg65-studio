@@ -481,15 +481,25 @@ impl Drop for Tray {
     }
 }
 
-fn restore(window: &Window) {
+pub(super) fn restore(window: &Window) {
     window.set_visible(true);
     if window.is_minimized() {
         window.set_minimized(false);
     }
-    window.set_focus();
-    // SAFETY: live top-level window; this follows a user shell activation.
+    // SAFETY: live top-level window. If Windows denies foreground activation,
+    // use the ordinary taskbar attention indicator instead of simulating keystrokes.
     unsafe {
-        SetForegroundWindow(window.hwnd() as HWND);
+        let hwnd = window.hwnd() as HWND;
+        if SetForegroundWindow(hwnd) == 0 {
+            let info = FLASHWINFO {
+                cbSize: std::mem::size_of::<FLASHWINFO>() as u32,
+                hwnd,
+                dwFlags: FLASHW_TRAY,
+                uCount: 2,
+                dwTimeout: 0,
+            };
+            FlashWindowEx(&info);
+        }
     }
 }
 

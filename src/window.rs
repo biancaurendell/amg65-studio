@@ -46,6 +46,7 @@ enum Caption {
     Drag,
     Resize(ResizeDirection),
     Tray(tray::Action),
+    Activate,
 }
 
 #[cfg(windows)]
@@ -69,7 +70,11 @@ fn caption_action(input: &str) -> Option<Caption> {
     })
 }
 
-pub fn run(url: &str, app: Arc<App>) -> ExitCode {
+pub fn run(
+    url: &str,
+    app: Arc<App>,
+    #[cfg(windows)] instance: crate::instance::Instance,
+) -> ExitCode {
     #[cfg(not(windows))]
     let event_loop = EventLoop::new();
     #[cfg(windows)]
@@ -137,11 +142,26 @@ pub fn run(url: &str, app: Arc<App>) -> ExitCode {
     };
     #[cfg(windows)]
     let mut tray = tray::Tray::install(&window, event_loop.create_proxy(), &app);
+    #[cfg(windows)]
+    let mut activation = {
+        use tao::platform::windows::WindowExtWindows;
+        let proxy = event_loop.create_proxy();
+        match instance.listen(window.hwnd() as _, move || {
+            proxy.send_event(Caption::Activate).is_ok()
+        }) {
+            Ok(listener) => Some(listener),
+            Err(e) => {
+                eprintln!("amg65-studio: could not listen for another launch ({e})");
+                return ExitCode::from(1);
+            }
+        }
+    };
     event_loop.run(move |event, _, flow| {
         *flow = ControlFlow::Wait;
         let _keep_alive = (&webview, &app);
         #[cfg(windows)]
         {
+            let _instance = &instance;
             let sync = || {
                 let _ = webview.evaluate_script(if window.is_maximized() {
                     "window.amg65CaptionSync?.(true)"
@@ -167,6 +187,7 @@ pub fn run(url: &str, app: Arc<App>) -> ExitCode {
                     Caption::Minimize => window.set_minimized(true),
                     Caption::Toggle => window.set_maximized(!window.is_maximized()),
                     Caption::Close => tray::close(&window, tray.as_mut(), flow),
+                    Caption::Activate => tray::restore(&window),
                     Caption::Tray(action) => {
                         if let Some(tray) = &mut tray {
                             let before = tray.available();
@@ -188,7 +209,10 @@ pub fn run(url: &str, app: Arc<App>) -> ExitCode {
                     event: WindowEvent::Resized(_),
                     ..
                 } => sync(),
-                Event::LoopDestroyed => drop(tray.take()),
+                Event::LoopDestroyed => {
+                    drop(activation.take());
+                    drop(tray.take());
+                }
                 _ => {}
             }
         }
@@ -217,7 +241,13 @@ fn caption_accepts_only_known_commands() {
             Some(Caption::Resize(_))
         ));
     }
-    for invalid in ["close", "caption:", "caption:open", "caption:close extra"] {
+    for invalid in [
+        "close",
+        "caption:",
+        "caption:open",
+        "caption:activate",
+        "caption:close extra",
+    ] {
         assert_eq!(caption_action(invalid), None);
     }
 }
