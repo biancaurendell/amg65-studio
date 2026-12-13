@@ -80,9 +80,21 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'AMG65-Optics-'));
      testImages.push(lens);
    }
    await stripes.evaluate(e=>e.remove());
-   await page.emulateMedia({forcedColors:'active'});
-   await page.waitForFunction(()=>!document.querySelector('#navigation').hasAttribute('data-lg-optics'));
-   assert.equal(await nav.evaluate(n=>getComputedStyle(n).backdropFilter),'none');
+   for(const access of [{contrast:'more'}, {contrast:'no-preference',forcedColors:'active'}]){
+     await page.emulateMedia(access);
+     await page.waitForFunction(()=>!document.querySelector('#navigation').hasAttribute('data-lg-optics'));
+     assert.equal(await nav.evaluate(n=>getComputedStyle(n).backdropFilter),'none');
+     for(const selector of ['.hub-bar','.dl-hero']){
+       const glass=await page.locator(selector).first().evaluate(n=>{
+         const s=getComputedStyle(n);
+         return {filter:s.backdropFilter, color:s.backgroundColor};
+       });
+       assert.equal(glass.filter,'none',selector+' should avoid blur');
+       assert.match(glass.color,/^rgb\(\d+, \d+, \d+\)$/,selector+' should have an opaque background');
+     }
+   }
+   await page.emulateMedia({contrast:'no-preference',forcedColors:'none'});
+   await page.waitForFunction(()=>document.querySelector('#navigation').hasAttribute('data-lg-optics'));
    assert.deepEqual(errs,[]);
    console.log('PASS · actual lens pixels in light/dark; accessibility fallback',dir);
  }finally{await browser?.close();processUnderTest.kill();}

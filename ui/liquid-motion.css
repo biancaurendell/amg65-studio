@@ -13,7 +13,7 @@
     padding-block:7px;
   }
   #pages a.lg-press.lg-release {
-    animation:lg-rebound 425ms ease-in-out both,lg-centre 88ms ease-out both;
+    animation:lg-rebound 390ms ease-in-out both,lg-centre 75ms ease-out both;
   }
   .lg-lens {
     position:absolute; z-index:-1; pointer-events:none; border-radius:999px;
@@ -36,11 +36,11 @@
   .lg-press:is(button,a,summary,[role=button],[role=tab],[role=option],[role=menuitem]):not([data-lg-motion-kind=key],.dl-mat,:where(#themeList [role=option]))::after {
     content:""; position:absolute; inset:0; border-radius:999px; pointer-events:none;
     clip-path:inset(0 round 999px);
-    background:radial-gradient(ellipse 64px 40px at var(--lg-x,50%) var(--lg-y,50%),
-      #fff4,transparent),var(--lg-bend);
+    background:radial-gradient(ellipse 56px 34px at var(--lg-x,50%) var(--lg-y,50%),
+      #ffffff50,transparent 92%),var(--lg-bend);
     box-shadow:var(--lg-edge-lit);
   }
-  .lg-press.lg-release { animation:lg-rebound 425ms ease-in-out both }
+  .lg-press.lg-release { animation:lg-rebound 390ms ease-in-out both }
   .lg-press:is(button,a,summary,[role=button],[role=tab],[role=option],[role=menuitem]):not([data-lg-motion-kind=key],.dl-mat,:where(#themeList [role=option])).lg-release::after { animation:lg-dissolve 260ms ease-out both }
   .lg-press[data-lg-motion-kind=contained] {animation-name:lg-contained-down}
   .lg-press.lg-release[data-lg-motion-kind=contained] {animation-name:lg-contained-up}
@@ -98,9 +98,9 @@
 @keyframes lg-centre { to { transform-origin:center } }
 @keyframes lg-rebound {
   0% { scale:.934 .87 }
-  23% { scale:1.05 1.095 }
-  47% { scale:.98 .958 }
-  72% { scale:1.009 1.018 }
+  22% { scale:1.048 1.09 }
+  48% { scale:.985 .968 }
+  74% { scale:1.006 1.014 }
   100% { scale:1 1 }
 }
 @keyframes lg-dissolve { to { opacity:0 } }
