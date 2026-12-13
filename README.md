@@ -1,5 +1,7 @@
 # AMG65 Studio
 
+**液态玻璃公开预览**：本分支保留 v1.0.2 的玻璃界面与设备修复。见 [效果、验证和素材说明](docs/LIQUID-GLASS.md)。
+
 买 AMG65，是为了看小爱定制的，但是官方驱动实在是不合心意，于是乎定制了这么一版驱动。
 
 **[下载 Windows 版（64 位）](https://github.com/biancaurendell/amg65-studio/releases/latest)**
