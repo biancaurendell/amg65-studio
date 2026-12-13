@@ -1,4 +1,4 @@
-﻿/* Surface brightness is independent of the accent. Dark stays native to the base UI.
+/* Surface brightness is independent of the accent. Dark stays native to the base UI.
    Never recolor pixels in a photo, lighting swatch, hardware LCD or LED canvas. */
 html[data-color-mode="light"] {
   color-scheme: light;
@@ -93,13 +93,13 @@ html[data-color-mode="light"] {
     color-scheme:light;color:var(--text);background:var(--panel);border-color:var(--line);
     box-shadow:var(--lift);scrollbar-color:var(--field-edge) var(--panel)
   }
-  & #workspace #surface :is(.btn,.ds button:not(.ds-cell)):not(.primary,.danger,[aria-pressed=true]),
-  & #consent button:not(.primary), & #closeCommands,
+  & #workspace #surface :is(.btn,.ds button:not(.ds-cell,[data-caption])):not(.primary,.danger,[aria-pressed=true]),
+  & #consent button:not(.primary,[data-caption]), & #closeCommands,
   & #workspace #surface .ds input[type=file]::file-selector-button {
     background:var(--recess);color:var(--text);border-color:var(--field-edge);box-shadow:none
   }
-  & #workspace #surface :is(.btn,.ds button:not(.ds-cell)):not(.primary,.danger,[aria-pressed=true]):enabled:hover,
-  & #consent button:not(.primary):enabled:hover, & #closeCommands:enabled:hover,
+  & #workspace #surface :is(.btn,.ds button:not(.ds-cell,[data-caption])):not(.primary,.danger,[aria-pressed=true]):enabled:hover,
+  & #consent button:not(.primary,[data-caption]):enabled:hover, & #closeCommands:enabled:hover,
   & #workspace #surface .ds input[type=file]:hover::file-selector-button {
     color:var(--text);background:var(--hover);border-color:var(--muted)
   }

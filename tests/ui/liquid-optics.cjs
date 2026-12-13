@@ -30,6 +30,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'AMG65-Optics-'));
      if(!ui||!/^[-.\w]+\.(js|css|html)$/.test(f)||!fs.existsSync(path.join(ui,f)))return r.continue();
      return r.fulfill({path:path.join(ui,f),contentType:{js:'text/javascript',css:'text/css',html:'text/html'}[f.split('.').pop()]});
    });
+   await page.addInitScript(()=>{window.__amg65NativeCaption=true;window.ipc={postMessage(){}};});
    await page.emulateMedia({colorScheme:'light'});
    await page.goto(origin+'/');
    await page.locator('#surface[data-view-ready=devices]').waitFor();
@@ -95,6 +96,43 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'AMG65-Optics-'));
    }
    await page.emulateMedia({contrast:'no-preference',forcedColors:'none'});
    await page.waitForFunction(()=>document.querySelector('#navigation').hasAttribute('data-lg-optics'));
+   await page.setViewportSize({width:900,height:561});
+   assert.equal(await page.locator('#navSearch').isVisible(),false,'clear the short rail of duplicate search');
+   const titleGap=await page.evaluate(()=>{
+     const brand=document.querySelector('.hub-id').getBoundingClientRect();
+     return document.querySelector('#pageName').getBoundingClientRect().left-brand.right;
+   });
+   assert(titleGap>=7,'hidden native crumb must leave separation between the brand and title');
+   await page.setViewportSize({width:760,height:460});
+   for(const colorScheme of ['light','dark']){
+     await page.emulateMedia({colorScheme});
+     await page.waitForFunction(t=>document.documentElement.dataset.colorMode===t,colorScheme);
+     assert.equal(await page.locator('#navSearch').isVisible(),false,'hide duplicate search in short expanded rail');
+     assert.equal(await page.locator('#openCommands').isVisible(),true,'top search remains available');
+     await page.locator('#wp-open').click();
+     const wallpaper=page.locator('#wp-dialog[open]');
+     await wallpaper.waitFor();
+     const box=await wallpaper.evaluate(n=>{
+       n.scrollTop=n.scrollHeight;
+       const s=getComputedStyle(n);
+       return {top:n.scrollTop, background:s.backgroundColor, transform:s.transform, filter:s.backdropFilter};
+     });
+     assert(box.top>0,colorScheme+' wallpaper should exercise an overflowing dialog');
+     assert.notEqual(box.background,'rgba(0, 0, 0, 0)',colorScheme+' wallpaper viewport must retain its own background');
+     assert.equal(box.transform,'none','dialog transform must not capture native controls');
+     assert.equal(box.filter,'none','dialog filter must not capture native controls');
+     const caption=wallpaper.locator('.native-caption [data-caption=toggle]');
+     await caption.waitFor();
+     const cap=await caption.evaluate(n=>{
+       const s=getComputedStyle(n);
+       return {radius:s.borderRadius, background:s.backgroundColor, top:n.getBoundingClientRect().top};
+     });
+     assert.equal(cap.radius,'0px','native caption is not a rounded settings button');
+     assert.equal(cap.background,'rgba(0, 0, 0, 0)','native caption has no idle wallpaper-button fill');
+     assert.equal(cap.top,0,'native caption stays at the window edge');
+     await page.keyboard.press('Escape');
+     await wallpaper.waitFor({state:'hidden'});
+   }
    assert.deepEqual(errs,[]);
    console.log('PASS · actual lens pixels in light/dark; accessibility fallback',dir);
  }finally{await browser?.close();processUnderTest.kill();}

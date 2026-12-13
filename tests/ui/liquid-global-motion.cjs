@@ -84,7 +84,10 @@ async function test() {
           const kind = el.dataset.lgMotionKind;
           const down = el.classList.contains("lg-press") && !el.classList.contains("lg-release");
           const style = getComputedStyle(el);
-          const downAnimation = style.animationName;
+          const housing = el.matches(".dl-mat") ? el.querySelector(".dl-housing") : null;
+          // The keyboard wrapper is only a hit target. Read press feedback
+          // off the body of the keyboard, not the stable rectangular wrapper.
+          const downAnimation = housing ? getComputedStyle(housing).animationName : style.animationName;
           if (before!=="static" && style.position!==before) errors.add(id+" position "+before+" => "+style.position);
           if (el.matches(".dl-key,.km-cap,.dl-mat") && style.backdropFilter!=="none")
             errors.add(id+" backdrop over physical art");
@@ -103,6 +106,11 @@ async function test() {
           }
           if (kind==="range") {
             if (style.scale!=="none" || style.transform!=="none") errors.add(id+" moving range track");
+          } else if (housing) {
+            if (style.animationName!=="none" || style.scale!=="none" || style.transform!=="none")
+              errors.add(id+" moving keyboard wrapper");
+            if (downAnimation!=="lg-board-contact" || getComputedStyle(housing).animationName!=="lg-board-release")
+              errors.add(id+" missing silhouette press/release feedback");
           } else if (!downAnimation.includes("lg-") || !style.animationName.includes("lg-") ||
                      downAnimation===style.animationName) errors.add(id+" missing press/release animations");
           if (!down || !up) errors.add(id+" down="+down+" up="+up);

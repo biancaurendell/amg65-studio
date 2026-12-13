@@ -1,4 +1,4 @@
-﻿/* Native desktop type scale. The top bar and rendered device legends have their own metrics. */
+/* Native desktop type scale. The top bar and rendered device legends have their own metrics. */
 :root {
   --desktop-ui: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI",
                 "Microsoft YaHei", "PingFang SC", "AMG Studio Han", system-ui, sans-serif;
@@ -51,8 +51,8 @@
   font-weight: 400;
 }
 #workspace #surface :is(.btn,.dl-tab,.dl-option,.dl-device,.dl-text,.dl-open-matrix,
-  .prompt-choices button,#copyPrompt,.ds button:not(.ds-cell)),
-#navigation #pages a,#commands .command-link,#consent button,#closeCommands {
+  .prompt-choices button,#copyPrompt,.ds button:not(.ds-cell,[data-caption])),
+#navigation #pages a,#commands .command-link,#consent button:not([data-caption]),#closeCommands {
   font: 500 var(--ui-control)/1.4 var(--font);
   letter-spacing: normal;
   text-transform: none;

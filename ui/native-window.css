@@ -44,4 +44,5 @@ html[data-maximized] .native-grips {display:none}
 }
 @media(max-width:940px) {
   html[data-native-caption] .hub-id img,html[data-native-caption] .crumb-path {display:none}
+  html[data-native-caption] .hub-id {margin-inline-end:8px}
 }

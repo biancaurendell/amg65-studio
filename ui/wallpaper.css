@@ -1,4 +1,4 @@
-﻿/* Brightness and artwork remain independent of the application accent.
+/* Brightness and artwork remain independent of the application accent.
    A disabled wallpaper has no active style declarations on the workspace. */
 #studioFooter #wp-open {
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -36,9 +36,9 @@
 #wp-dialog .wp-row>span {flex:1}
 #wp-dialog #wp-swatch {width:16px;height:16px;border-radius:50%;background:var(--accent)}
 #wp-status {font-size:14px;color:var(--amber);min-height:22px;overflow-wrap:anywhere}
-#wp-dialog button {font-weight:500;font-size:14px}
-#wp-dialog button:not(.primary) {background:var(--recess);color:var(--text);border:1px solid var(--line)}
-#wp-dialog button:enabled:hover {border-color:var(--accent)}
+#wp-dialog button:not([data-caption]) {font-weight:500;font-size:14px}
+#wp-dialog button:not(.primary,[data-caption]) {background:var(--recess);color:var(--text);border:1px solid var(--line)}
+#wp-dialog button:not([data-caption]):enabled:hover {border-color:var(--accent)}
 #wp-dialog button.primary {background:var(--accent);color:#101319}
 html[data-color-mode=light] #wp-dialog button.primary {color:#fff}
 #wp-dialog #wp-clear {color:var(--danger)}

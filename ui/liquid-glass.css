@@ -146,6 +146,18 @@ html[data-color-mode] #studio #studioFooter #colorMode button[aria-pressed=true]
   color:var(--accent);box-shadow:var(--lg-edge-lit);
 }
 html[data-color-mode] #studio #studioFooter #colorMode button {border-radius:999px}
+html[data-color-mode] #studio[data-rail=expanded] #navigation #navSearch {
+  flex:0 0 auto;min-height:36px;white-space:nowrap;
+}
+html[data-color-mode] #studio[data-rail=expanded] #navigation #navSearch span {
+  min-width:0;overflow:hidden;text-overflow:ellipsis;
+}
+html[data-color-mode] #studio[data-rail=expanded] #navigation #navSearch kbd {flex:none}
+@media(max-height:620px) {
+  /* The top-bar search and Ctrl K remain available; reserve rail height for
+     the actual destination list in short windows. */
+  html[data-color-mode] #studio[data-rail=expanded] #navigation #navSearch {display:none}
+}
 html[data-color-mode] #studio #navigation #navSearch kbd {border-radius:7px;border-color:var(--line)}
 @media(max-width:960px) {
   html[data-color-mode] #studio[data-rail=expanded] #navigation {left:4px;width:calc(var(--reserve) - 8px);padding-inline:6px}
@@ -239,7 +251,7 @@ html[data-color-mode] #studio #themeList {
 }
 html[data-color-mode] #studio #themeList {border-radius:18px;padding:6px}
 html[data-color-mode] #studio #themeList [role=option],
-html[data-color-mode] :is(#commands,#glassConfirm,#wp-dialog,#studio .ds dialog) button {border-radius:14px}
+html[data-color-mode] :is(#commands,#glassConfirm,#wp-dialog,#studio .ds dialog) button:not([data-caption]) {border-radius:14px}
 html[data-color-mode] #notification[data-error] {border-color:var(--danger)}
 html[data-color-mode] dialog::backdrop {background:#10142245;backdrop-filter:blur(4px)}
 @supports (appearance:base-select) {
@@ -306,6 +318,18 @@ html[data-color-mode] :is(#commands,#consent,#glassConfirm,#wp-dialog,#studio .d
   z-index:-1;pointer-events:none;
   background:var(--lg-bend),var(--lg-sheet);
   backdrop-filter:var(--lg-dialog-filter,var(--lg-filter));
+}
+
+/* These dialogs scroll their own viewport, not a child list. A positioned
+   decorative layer scrolls with that content; the surface underneath must
+   instead belong to the dialog box. Keep filters off the containing box
+   so the fixed native caption continues to align to the window. */
+html[data-color-mode] :is(#consent,#glassConfirm,#wp-dialog,#studio .ds dialog)[open] {
+  background:var(--lg-bend),var(--lg-sheet);
+}
+html[data-color-mode] :is(#consent,#glassConfirm,#wp-dialog,#studio .ds dialog)[open]::before {
+  background:var(--lg-bend);
+  backdrop-filter:none;
 }
 
 html[data-color-mode] #glassConfirm {width:min(440px,calc(100vw - 32px))}
